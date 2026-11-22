@@ -1,5 +1,7 @@
-# Pinned third-party agent skills shared by Pi, Claude Code and Codex.
-{ pkgs }:
+# Third-party agent skills shared by Pi, Claude Code and Codex. Most are
+# `flake = false` inputs in flake.nix; impeccable and create-readme are
+# pinned here by hand.
+{ pkgs, inputs }:
 let
   # nixpkgs' graphify re-execs `sys.executable -m graphify`, which fails from
   # the bare-interpreter wrapper; the env wrapper points sys.executable here.
@@ -22,47 +24,17 @@ in
     mkdir -p $out/bin
     ln -s ${graphifyPython}/bin/graphify $out/bin/graphify
   '';
-  tasteSkills = pkgs.fetchFromGitHub {
-    owner = "Leonxlnx";
-    repo = "taste-skill";
-    rev = "9b4bf937a1f69348126959c15d2f99a73e65699b";
-    hash = "sha256-BASbXznKYEcCUOEd0rm+ajcaGNhZ3wjONJP6tkpGEww=";
-  };
-  vercelAgentSkills = pkgs.fetchFromGitHub {
-    owner = "vercel-labs";
-    repo = "agent-skills";
-    rev = "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62";
-    hash = "sha256-uujS8sGulF6STR4adqYCHBxPY9pHddXfFfX6UqAG24c=";
-  };
-  playwrightCliSource = pkgs.fetchFromGitHub {
-    owner = "microsoft";
-    repo = "playwright-cli";
-    rev = "4bc00fb7fa5b4329f2fb53ac4743a066c2c664e8";
-    hash = "sha256-nR1mIofTDCYx6ZpLh1N410++a7SKXR7W7ex99/ANiec=";
-  };
-  emilSkills = pkgs.fetchFromGitHub {
-    owner = "emilkowalski";
-    repo = "skills";
-    rev = "c8a79627b59d72d764d6ab6f2c87c09a48169833";
-    hash = "sha256-t4C0elpHD7G8iphqh2htk6ony0s0Hvh5aG1AwxzJhE8=";
-  };
-  securityAuditSkill = pkgs.fetchFromGitHub {
-    owner = "cloudflare";
-    repo = "security-audit-skill";
-    rev = "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8";
-    hash = "sha256-oVVACjotkHvllQGxEP8yWaEt4c3GxT0d909TUM5P3NM=";
-  };
+  tasteSkills = inputs.taste-skill;
+  vercelAgentSkills = inputs.vercel-agent-skills;
+  playwrightCliSource = inputs.playwright-cli;
+  emilSkills = inputs.emil-skills;
+  securityAuditSkill = inputs.security-audit-skill;
   # Ponytail's skills without its always-on hooks (Pi loads the full npm
   # package instead). `ponytail` itself becomes invoke-only, since its
   # description triggers on any coding task.
   ponytailSkills =
     let
-      src = pkgs.fetchFromGitHub {
-        owner = "DietrichGebert";
-        repo = "ponytail";
-        rev = "96608e078b2d5ea607c5c3b8b5a54d1c1fba6846";
-        hash = "sha256-PhPtZbeX2wBp19GtWRy+fV93+fFYZe5S487eXPDl/us=";
-      };
+      src = inputs.ponytail;
     in
     pkgs.runCommandLocal "ponytail-skills" { } ''
       mkdir -p $out
@@ -99,42 +71,17 @@ in
       install -Dm644 ${skill} $out/SKILL.md
       install -Dm644 ${license} $out/LICENSE
     '';
-  # seoskill.dev; matches the pinned CLI in pkgs/seo (0.17.1).
-  seoSource = pkgs.fetchFromGitHub {
-    owner = "iannuttall";
-    repo = "seo";
-    rev = "0879de9f96b555398f9add8ffdb54dd4cbf26dff";
-    hash = "sha256-9TsNYcl7o38GL1ygAe7HA691mKfmrPSBf3SbvnOiE2Q=";
-  };
+  # seoskill.dev; the input tag matches the seo CLI in pkgs/seo.
+  seoSource = inputs.seo-skill;
   # PolyForm Noncommercial 1.0.0.
-  onetakeSkill = pkgs.fetchFromGitHub {
-    owner = "feitangyuan";
-    repo = "onetake";
-    rev = "2f5fbd363a0aec22055fbf62489380065737c91d";
-    hash = "sha256-fna4JwnWik9A6gsnTjN5CWifkOgEeMLbdpTf7r9cE58=";
-  };
-  stopSlopSkill = pkgs.fetchFromGitHub {
-    owner = "hardikpandya";
-    repo = "stop-slop";
-    rev = "8da1f030185bdfe8471220585162991eaeb970e9";
-    hash = "sha256-JMqlCRVEAfwG1TLMDpnamznkBfkmX6e2XyETTTH/TSE=";
-  };
-  transitionsDevSource = pkgs.fetchFromGitHub {
-    owner = "Jakubantalik";
-    repo = "transitions.dev";
-    rev = "e706ea0c6401f92af2ff7098c941bd7f59039058";
-    hash = "sha256-sIvSG2mh2nPZ1DmCU12nwRKNwRD4FyKVa+4PLDC58C8=";
-  };
+  onetakeSkill = inputs.onetake;
+  stopSlopSkill = inputs.stop-slop;
+  transitionsDevSource = inputs.transitions-dev;
   # Only SKILL.md + LICENSE: the repo root also carries .claude-plugin/,
   # which would make Claude Code load the folder as a plugin.
   humanizerSkill =
     let
-      src = pkgs.fetchFromGitHub {
-        owner = "blader";
-        repo = "humanizer";
-        rev = "0ef9fe5bc3572734fd3ae6c448fe00a30cd5dcf0";
-        hash = "sha256-KaAcA2rxlkae3DID4w3GFQbyXrnararlHVrL32C5jeE=";
-      };
+      src = inputs.humanizer;
     in
     pkgs.runCommandLocal "humanizer-skill" { } ''
       install -Dm644 ${src}/SKILL.md $out/SKILL.md
@@ -142,23 +89,24 @@ in
     '';
   # The skill's launcher runs a bundled engine before trying ~/.impeccable
   # or a network download, so ship the pinned static release binary there.
+  # Pinned by hand: the skill and engine versions must move together.
   impeccableSkill =
     let
       src = pkgs.fetchFromGitHub {
         owner = "pbakaus";
         repo = "impeccable";
-        rev = "687bc381bc9091bf252c0a05303640561014a425";
-        hash = "sha256-idfQqFwpBydUYvJSF/+2ao3o8x7pO05wsX+wAeoFSzs=";
+        rev = "b49177d32788f2dc585c42831d845dacf1ebed2c";
+        hash = "sha256-vtmRhNPnX974JYvn5BKXeJ1JpBusS/0O57zTPVxbJPg=";
       };
-      engineVersion = "0.1.18";
+      engineVersion = "0.1.27";
       engines = {
         x86_64-linux = {
           arch = "linux-x64";
-          hash = "sha256-c27XhedK4jRNMDYSf2FN3eWrUgpSfYvIKokWEu9x9kg=";
+          hash = "sha256-QdZulFvN/FYABbYa0LayMSsSSJADkmLy5jMi7ycJzP0=";
         };
         aarch64-linux = {
           arch = "linux-arm64";
-          hash = "sha256-MXyxjWSw93FWgd1uV0rWSyrbWmyvjnobO1eWX4BUBL4=";
+          hash = "sha256-bOthiMgK20tPzAch5nfiEk15W44kNZmtDXvqMzabLJw=";
         };
       };
       engine = engines.${pkgs.stdenv.hostPlatform.system} or null;
@@ -189,12 +137,7 @@ in
   # itself. Its test suite stays out.
   uiUxProMaxSkill =
     let
-      src = pkgs.fetchFromGitHub {
-        owner = "nextlevelbuilder";
-        repo = "ui-ux-pro-max-skill";
-        rev = "b7d5353e0130feb8c5574ef1251f8a1db1873ccb";
-        hash = "sha256-tcAVWqpXx7bgTvAZh02DLvHaWTdp06tyFnm7RAbYu+0=";
-      };
+      src = inputs.ui-ux-pro-max-skill;
     in
     pkgs.runCommandLocal "ui-ux-pro-max-skill" { } ''
       cp -r ${src}/.claude/skills/ui-ux-pro-max $out
@@ -205,41 +148,16 @@ in
     '';
   # UI/motion packs for Claude Code, installed invoke-only and reached
   # through the high-end-frontend skill.
-  gsapSkills = pkgs.fetchFromGitHub {
-    owner = "greensock";
-    repo = "gsap-skills";
-    rev = "aed9cfd3277740755f6bfc1155c7aa645403b760";
-    hash = "sha256-dAjDpjKP16Lw7sFjfaH6UjWy+2y9hPVLCO9CEaaZni4=";
-  };
+  gsapSkills = inputs.gsap-skills;
   # README says MIT, but the repo ships no LICENSE file.
-  threejsSkills = pkgs.fetchFromGitHub {
-    owner = "CloudAI-X";
-    repo = "threejs-skills";
-    rev = "0e181866f095b5f06d005133876e926515390d95";
-    hash = "sha256-dSraFDHl8p/380WMsiLL/Pf/gEb9ybDt45+RyTpbcbE=";
-  };
-  genjutsuSource = pkgs.fetchFromGitHub {
-    owner = "AThevon";
-    repo = "genjutsu";
-    rev = "5e00595ab7495d6bb966639f2f5ff1dbee364389";
-    hash = "sha256-tYSekjxhSnFZoYT0NqonB8QQIlJ6XBz+WIBzoPcZaaw=";
-  };
-  motionDesignSource = pkgs.fetchFromGitHub {
-    owner = "LottieFiles";
-    repo = "motion-design-skill";
-    rev = "f9a8a041b85185ee4881b3471d3415e939aac772";
-    hash = "sha256-JVLvj10HmXuF9ja85BRA8+XPJ/2T4biFmH9VepNUdOQ=";
-  };
+  threejsSkills = inputs.threejs-skills;
+  genjutsuSource = inputs.genjutsu;
+  motionDesignSource = inputs.motion-design-skill;
   # The repo root is the skill; keep what SKILL.md loads and drop the
   # translated READMEs and tests.
   designDnaSkill =
     let
-      src = pkgs.fetchFromGitHub {
-        owner = "zanwei";
-        repo = "design-dna";
-        rev = "593e39bc9e3652734653bd75544a333d7d43615e";
-        hash = "sha256-3TlZhr5m+4rHgX/fzD7X9Z1Y552+VuY5MJOCfpip5gE=";
-      };
+      src = inputs.design-dna;
     in
     pkgs.runCommandLocal "design-dna-skill" { } ''
       mkdir -p $out
@@ -247,14 +165,8 @@ in
       chmod -R u+w $out
       rm -r $out/scripts/test
     '';
-  frontendDesignSkill = pkgs.fetchurl {
-    url = "https://raw.githubusercontent.com/anthropics/claude-code/45bdfa96ca415da92e62b6ca85a1d6e29adf3c44/plugins/frontend-design/skills/frontend-design/SKILL.md";
-    hash = "sha256-Fgjqd/u2/DDROpfRLPqOvzE1jUDw3Ze+7SSCnWs/Rd0=";
-  };
-  frontendDesignLicense = pkgs.fetchurl {
-    url = "https://raw.githubusercontent.com/anthropics/claude-code/45bdfa96ca415da92e62b6ca85a1d6e29adf3c44/LICENSE.md";
-    hash = "sha256-coFY/RA3FD+taQfo+jSAQXflmLcyZRlQP+g8r974SeY=";
-  };
+  # Moved out of anthropics/claude-code; ships SKILL.md + LICENSE.txt.
+  frontendDesignSkill = "${inputs.anthropic-skills}/skills/frontend-design";
   # Graphify's per-agent skill bundles (SKILL.md + references/), laid out as
   # <agent>/ for claude, codex and pi. Upstream's interpreter probe can't see
   # through the Nix bash wrapper and falls back to `pip`/`uv tool install`,

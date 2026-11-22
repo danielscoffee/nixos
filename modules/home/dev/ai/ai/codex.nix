@@ -5,7 +5,7 @@
   ...
 }:
 let
-  src = import ./skill-sources.nix { inherit pkgs; };
+  src = import ./skill-sources.nix { inherit pkgs inputs; };
   sandbox = import ./sandbox.nix { inherit lib pkgs; };
   # The engineering half of Claude Code's skills: shared local skills,
   # Graphify, Ponytail and security-audit (no frontend/design picks),

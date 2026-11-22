@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 {
   imports = [
     ./ai/codex.nix
@@ -17,7 +22,7 @@
   ];
 
   home.packages = [
-    (import ./ai/skill-sources.nix { inherit pkgs; }).graphifyCli
+    (import ./ai/skill-sources.nix { inherit pkgs inputs; }).graphifyCli
     # CLI behind the `seo` skill; pinned so the skill never runs `npm i -g`.
     (pkgs.callPackage ../../../../pkgs/seo/package.nix { })
     pkgs.rtk

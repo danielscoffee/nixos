@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -8,21 +9,27 @@ let
   settingsPath = "${config.programs.claude-code.configDir}/settings.json";
   nixSettings = config.home.file.${settingsPath}.source;
 
-  src = import ./skill-sources.nix { inherit pkgs; };
+  src = import ./skill-sources.nix { inherit pkgs inputs; };
   sandbox = import ./sandbox.nix { inherit lib pkgs; };
   # Picked from github:emilkowalski/skills; animate-expo, ask-sonner and
-  # write-swift are skipped (no Expo, Sonner or Swift in use).
+  # write-swift are skipped (no Expo, Sonner or Swift in use), and ask-emil
+  # routes to them.
   pickedEmilSkills = [
     "animate"
+    "animation-performance"
     "animation-vocabulary"
     "apple-design"
     "break-ui"
+    "choreograph"
     "emil-design-eng"
     "find-animation-opportunities"
+    "gestures"
     "improve-animations"
+    "learn-taste"
     "mobile-native"
     "pick-ui-library"
     "prototype"
+    "remove-animations"
     "review-animations"
   ];
   # Dropped from the vercel collection: targets React Native.
@@ -30,20 +37,32 @@ let
     "react-native-skills"
   ];
   # Reachable as /<name> but never auto-loaded: triggers that overlap
-  # impeccable, deliberate audits, and the biggest descriptions.
+  # impeccable, animate or humanizer; deliberate audits, reviews and
+  # interviews; and the biggest descriptions.
   # The GSAP and three.js packs join this list in the build script.
   invokeOnlySkills = [
     "animation-vocabulary"
+    "break-ui"
     "bunshin"
     "cast"
+    "choreograph"
     "design-dna"
     "find-animation-opportunities"
+    "gestures"
+    "grill-me"
     "improve-animations"
     "motion-design"
     "paint"
+    "ponytail-audit"
+    "ponytail-debt"
+    "remove-animations"
+    "stop-slop"
     "taste-skill"
     "transitions-dev"
     "ui-ux-pro-max"
+    "vercel-optimize"
+    "web-design-guidelines"
+    "writing-guidelines"
   ];
   # Claude Code only discovers skills/<name>/SKILL.md, so flatten the
   # nested upstream collections Pi loads as skills/{taste,vercel}/<name>.
@@ -104,7 +123,9 @@ let
         echo "$s: SKILL.md has no frontmatter to patch" >&2
         exit 1
       fi
-      sed -i '1a disable-model-invocation: true' "$out/$s/SKILL.md"
+      # Upstream may already set it; a second key breaks the YAML.
+      grep -q '^disable-model-invocation:' "$out/$s/SKILL.md" \
+        || sed -i '1a disable-model-invocation: true' "$out/$s/SKILL.md"
     done
     # Genjutsu pre-approves Bash/Edit/Write (bunshin adds Agent and
     # Workflow) for its whole run; drop that so its runs prompt as usual.
@@ -112,14 +133,9 @@ let
       sed -i '/^allowed-tools:/d' "$out/$s/SKILL.md"
     done
   '';
-  # Codex delegation/review plugin (v1.0.6). State lives in
-  # CLAUDE_PLUGIN_DATA or $TMPDIR, so a read-only store copy works.
-  codexPluginCc = pkgs.fetchFromGitHub {
-    owner = "openai";
-    repo = "codex-plugin-cc";
-    rev = "db52e28f4d9ded852ab3942cea316258ae4ef346";
-    hash = "sha256-S/R4kHTcIHBcG0TRX063C7ILXZZm0oMqunchPGg6ToU=";
-  };
+  # Codex delegation/review plugin. State lives in CLAUDE_PLUGIN_DATA or
+  # $TMPDIR, so a read-only store copy works.
+  codexPluginCc = inputs.codex-plugin-cc;
 in
 {
   # Claude Code writes to settings.json at runtime (/model, /effort, ...),

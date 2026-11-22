@@ -1,34 +1,31 @@
-{ lib, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 let
-  inherit (import ./skill-sources.nix { inherit pkgs; })
+  inherit (import ./skill-sources.nix { inherit pkgs inputs; })
     tasteSkills
     vercelAgentSkills
     playwrightCliSource
     frontendDesignSkill
-    frontendDesignLicense
     graphifySkills
     securityAuditSkill
     onetakeSkill
     ;
   sandbox = import ./sandbox.nix { inherit lib pkgs; };
-  awesomeDesignMd = pkgs.fetchFromGitHub {
-    owner = "VoltAgent";
-    repo = "awesome-design-md";
-    rev = "fcc70284932276d085f01ef9f83edde90b1258cb";
-    hash = "sha256-2+SnwNjPHGbH+bMzeUPqlL4FmgxQEfblYtGCWUWD24I=";
-  };
-  typesafeAiSkills = pkgs.fetchFromGitHub {
-    owner = "typesafe-ai";
-    repo = "skills";
-    rev = "302eea662c54bca6730873fe245bec1d69ebc23d";
-    hash = "sha256-aQ7HheEFLarcil4jYIKn/FUIVOnw1JCoh0dYXZHTJ0E=";
-  };
+  awesomeDesignMd = inputs.awesome-design-md;
+  typesafeAiSkills = inputs.typesafe-ai-skills;
+  # Deps come from package-lock.json's integrity hashes (no npmDepsHash), so
+  # `make update` can move the source on its own.
   playwrightCli = pkgs.buildNpmPackage (finalAttrs: {
     pname = "playwright-cli";
-    version = "0.1.23";
+    inherit (lib.importJSON "${playwrightCliSource}/package.json") version;
 
     src = playwrightCliSource;
-    npmDepsHash = "sha256-RuQtrkLIf+SB04qvhNAjX7hNo0jz5pm7I5wZ7KQZShA=";
+    npmDeps = pkgs.importNpmLock { npmRoot = "${playwrightCliSource}"; };
+    inherit (pkgs.importNpmLock) npmConfigHook;
     npmRebuildFlags = [ "--ignore-scripts" ];
     dontNpmBuild = true;
 
@@ -87,13 +84,10 @@ in
     recursive = true;
     source = "${typesafeAiSkills}/skills/typesafe-ai";
   };
-  home.file.".pi/agent/skills/frontend-design/SKILL.md" = {
+  home.file.".pi/agent/skills/frontend-design" = {
     force = true;
+    recursive = true;
     source = frontendDesignSkill;
-  };
-  home.file.".pi/agent/skills/frontend-design/LICENSE.txt" = {
-    force = true;
-    source = frontendDesignLicense;
   };
   home.file.".local/share/awesome-design-md" = {
     force = true;

@@ -23,6 +23,94 @@
       url = "path:./flakes/codex";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Agent skills (modules/home/dev/ai/ai/skill-sources.nix); `make update`
+    # moves them to upstream HEAD.
+    anthropic-skills = {
+      url = "github:anthropics/skills";
+      flake = false;
+    };
+    awesome-design-md = {
+      url = "github:VoltAgent/awesome-design-md";
+      flake = false;
+    };
+    codex-plugin-cc = {
+      url = "github:openai/codex-plugin-cc";
+      flake = false;
+    };
+    design-dna = {
+      url = "github:zanwei/design-dna";
+      flake = false;
+    };
+    emil-skills = {
+      url = "github:emilkowalski/skills";
+      flake = false;
+    };
+    genjutsu = {
+      url = "github:AThevon/genjutsu";
+      flake = false;
+    };
+    gsap-skills = {
+      url = "github:greensock/gsap-skills";
+      flake = false;
+    };
+    humanizer = {
+      url = "github:blader/humanizer";
+      flake = false;
+    };
+    motion-design-skill = {
+      url = "github:LottieFiles/motion-design-skill";
+      flake = false;
+    };
+    onetake = {
+      url = "github:feitangyuan/onetake";
+      flake = false;
+    };
+    playwright-cli = {
+      url = "github:microsoft/playwright-cli";
+      flake = false;
+    };
+    ponytail = {
+      url = "github:DietrichGebert/ponytail";
+      flake = false;
+    };
+    security-audit-skill = {
+      url = "github:cloudflare/security-audit-skill";
+      flake = false;
+    };
+    # Tag must match the seo CLI in pkgs/seo; bump both together.
+    seo-skill = {
+      url = "github:iannuttall/seo/v0.25.0";
+      flake = false;
+    };
+    stop-slop = {
+      url = "github:hardikpandya/stop-slop";
+      flake = false;
+    };
+    taste-skill = {
+      url = "github:Leonxlnx/taste-skill";
+      flake = false;
+    };
+    threejs-skills = {
+      url = "github:CloudAI-X/threejs-skills";
+      flake = false;
+    };
+    transitions-dev = {
+      url = "github:Jakubantalik/transitions.dev";
+      flake = false;
+    };
+    typesafe-ai-skills = {
+      url = "github:typesafe-ai/skills";
+      flake = false;
+    };
+    ui-ux-pro-max-skill = {
+      url = "github:nextlevelbuilder/ui-ux-pro-max-skill";
+      flake = false;
+    };
+    vercel-agent-skills = {
+      url = "github:vercel-labs/agent-skills";
+      flake = false;
+    };
   };
 
   outputs =
