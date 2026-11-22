@@ -1,15 +1,15 @@
 {
-  "version": "0.162.0",
+  "version": "0.171.0",
   "platforms": {
     "x86_64-linux": {
       "target": "x86_64-unknown-linux-musl",
-      "codex": "sha256-ja9n9iYRYapZOdjUKlFgMtdgQGIWd5185gQPJCFA/3M=",
-      "codex-code-mode-host": "sha256-3ui/PfY3xo4Ulbko1kO3bUrUT5Tk8O15/oSC+nniPZc="
+      "codex": "sha256-Abqi5HgJ+Fl75bL4q9Tk3+P7W8tuUEwvuqrZcFbBXo0=",
+      "codex-code-mode-host": "sha256-14YZAwwbjQpNnJxnZnwb+iOtnZ7cY9h//qqGeW89how="
     },
     "aarch64-linux": {
       "target": "aarch64-unknown-linux-musl",
-      "codex": "sha256-FRYqm1nt+OUSsnQU7At9si5kJKEmKw7uhmZkPg0pXC8=",
-      "codex-code-mode-host": "sha256-GNmbBV0u9KKvUfEUSRm9iiCPT3ms44m3d1NB1pA89+k="
+      "codex": "sha256-vPULg2OF5RvSl2qyu+krGwihy+N3EuuNvjeKp40khxw=",
+      "codex-code-mode-host": "sha256-dmnIgbeGabXxPduZmWtc7z+xDatbafQ74x0Z6C6c1is="
     }
   }
 }

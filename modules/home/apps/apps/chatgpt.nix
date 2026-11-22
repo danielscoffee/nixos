@@ -6,11 +6,11 @@
 let
   chatgpt = pkgs.stdenv.mkDerivation (finalAttrs: {
     pname = "chatgpt";
-    version = "26.818.41509";
+    version = "26.1103.32239";
 
     src = pkgs.fetchurl {
       url = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_${finalAttrs.version}_amd64.deb";
-      hash = "sha256-QTlA8YEZtdE+gXe5qIL4zdvd2V37Qk1WVG0ZmylloPI=";
+      hash = "sha256-GMEIgI6ixS+42/ktM2LSd0HjOCxYkb1K6QOptXgTZO8=";
     };
 
     nativeBuildInputs = with pkgs; [
@@ -45,9 +45,11 @@ let
       libxrandr
       nspr
       nss
+      openssl
       pango
       stdenv.cc.cc.lib
       systemd
+      tpm2-tss
     ];
 
     runtimeDependencies = map lib.getLib [

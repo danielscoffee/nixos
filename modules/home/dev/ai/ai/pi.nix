@@ -14,21 +14,21 @@ let
   awesomeDesignMd = pkgs.fetchFromGitHub {
     owner = "VoltAgent";
     repo = "awesome-design-md";
-    rev = "8147538b4226ae41e2487a9179e3bcc1f68e8554";
-    hash = "sha256-AaLS2goYWZm8WHd+c5JWQxJlHZsF/2HKjs+0epK6R1Y=";
+    rev = "fcc70284932276d085f01ef9f83edde90b1258cb";
+    hash = "sha256-2+SnwNjPHGbH+bMzeUPqlL4FmgxQEfblYtGCWUWD24I=";
   };
   typesafeAiSkills = pkgs.fetchFromGitHub {
     owner = "typesafe-ai";
     repo = "skills";
-    rev = "65a39f393687675ce170e6094757de20370365b9";
-    hash = "sha256-Lh2Y90TFv+njKqo/g5WXEHw0Rk1jQSH5POqKtrvy5kM=";
+    rev = "302eea662c54bca6730873fe245bec1d69ebc23d";
+    hash = "sha256-aQ7HheEFLarcil4jYIKn/FUIVOnw1JCoh0dYXZHTJ0E=";
   };
   playwrightCli = pkgs.buildNpmPackage (finalAttrs: {
     pname = "playwright-cli";
-    version = "0.1.18";
+    version = "0.1.23";
 
     src = playwrightCliSource;
-    npmDepsHash = "sha256-3kqiQvGtZfsmLHVWeCSM1yOYb+ws2x1vMPC1OuvrKAI=";
+    npmDepsHash = "sha256-RuQtrkLIf+SB04qvhNAjX7hNo0jz5pm7I5wZ7KQZShA=";
     npmRebuildFlags = [ "--ignore-scripts" ];
     dontNpmBuild = true;
 

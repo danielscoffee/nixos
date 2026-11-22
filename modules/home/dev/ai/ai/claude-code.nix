@@ -25,36 +25,20 @@ let
     "prototype"
     "review-animations"
   ];
-  # Dropped from the taste and vercel collections: they need image
-  # generation, Google Stitch or Codex; are superseded (taste-skill-v1,
-  # gpt-tasteskill); are covered by impeccable (redesign-skill,
-  # soft-skill); fight terse output (output-skill); or target React Native.
+  # Dropped from the vercel collection: targets React Native.
   excludedSkills = [
-    "brandkit"
-    "gpt-tasteskill"
-    "image-to-code-skill"
-    "imagegen-frontend-mobile"
-    "imagegen-frontend-web"
-    "output-skill"
     "react-native-skills"
-    "redesign-skill"
-    "soft-skill"
-    "stitch-skill"
-    "taste-skill-v1"
   ];
   # Reachable as /<name> but never auto-loaded: triggers that overlap
-  # impeccable, style presets, deliberate audits, and the biggest
-  # descriptions.
+  # impeccable, deliberate audits, and the biggest descriptions.
   # The GSAP and three.js packs join this list in the build script.
   invokeOnlySkills = [
     "animation-vocabulary"
-    "brutalist-skill"
     "bunshin"
     "cast"
     "design-dna"
     "find-animation-opportunities"
     "improve-animations"
-    "minimalist-skill"
     "motion-design"
     "paint"
     "taste-skill"
@@ -213,7 +197,10 @@ in
     # Runs inside the bubblewrap sandbox; ~/.codex is writable for the
     # codex plugin and ~/.playwright and awesome-design-md feed skills.
     package = sandbox.wrap {
-      package = pkgs.claude-code;
+      # Official release ahead of nixpkgs; bump with pkgs/claude-code/update.sh.
+      package = pkgs.claude-code.override {
+        manifest = lib.importJSON ../../../../../pkgs/claude-code/manifest.zst.json;
+      };
       rw = [
         ".claude"
         ".codex"

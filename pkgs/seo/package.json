@@ -1,6 +1,8 @@
 {
   "name": "seo-cli",
-  "version": "0.2.41",
+  "version": "0.25.0",
   "private": true,
-  "dependencies": { "seo": "0.2.41" }
+  "dependencies": {
+    "seo": "0.25.0"
+  }
 }
