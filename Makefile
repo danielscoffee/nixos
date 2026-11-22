@@ -34,6 +34,7 @@ update:
 	@nix flake update --flake "$(FLAKE)"
 
 clean:
+	@nix-collect-garbage -d
 	@sudo nix-collect-garbage --delete-older-than 1d
 	@sudo nix-collect-garbage -d
 
