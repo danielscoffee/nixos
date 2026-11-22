@@ -1,4 +1,4 @@
-{ inputs, ... }: {
+{ inputs, lib, ... }: {
   imports = [
     ./hardware-configuration.nix
     ../../modules/system/system.nix
@@ -10,5 +10,7 @@
     ./config/docker.nix
     ./config/boot.nix
     inputs.home-manager.nixosModules.home-manager
-  ];
+  ]
+  # Untracked machine-local modules; only visible via the Makefile's path: flake.
+  ++ lib.optional (builtins.pathExists ../../private/default.nix) ../../private;
 }

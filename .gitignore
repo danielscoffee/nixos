@@ -2,3 +2,6 @@
 
 .worktrees/
 /hosts/*/hardware-configuration.nix
+
+# Work-compliance agents (Kolide, CrowdStrike, ...). Not for the public repo.
+/private/
