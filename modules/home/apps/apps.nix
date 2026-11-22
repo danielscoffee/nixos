@@ -1,10 +1,10 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 {
   imports = [
     ./apps/obs.nix
     ./apps/dunst.nix
     ./apps/chatgpt.nix
-    ./apps/grok-bot.nix
+    ./apps/claude-desktop.nix
   ];
 
   xdg.configFile."television" = {
@@ -25,6 +25,7 @@
     stoat-desktop
     mangohud
     firefox
+    inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
     jetbrains-toolbox
     unzip
     television

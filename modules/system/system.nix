@@ -5,6 +5,7 @@
     ./hardware/controllers.nix
     ./env/fonts/fonts.nix
     ./env/i3.nix
+    ./env/claude-desktop.nix
   ];
 
   services.tailscale = {
