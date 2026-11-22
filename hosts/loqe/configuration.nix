@@ -12,6 +12,8 @@
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware.nvidia = {
     open = true;
+    # nvidia-powerd: lets the RTX 3050 go from 35 W default up to its 65 W max on AC
+    dynamicBoost.enable = true;
     prime = {
       offload.enable = true;
       offload.enableOffloadCmd = true;
@@ -53,9 +55,14 @@
 
   # Configure console keymap
   console.keyMap = "br-abnt2";
+  # Load the keymap in initrd so the LUKS passphrase prompt uses ABNT2.
+  console.earlySetup = true;
 
   # Home-manager setup
   home-manager = {
+    # Packages go into the system closure, so old ones go with system
+    # generations instead of piling up in ~/.local/state/nix/profiles.
+    useUserPackages = true;
     extraSpecialArgs = { inherit inputs; };
     backupFileExtension = "hm-backup";
     users = {
