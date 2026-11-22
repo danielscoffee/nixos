@@ -11,7 +11,13 @@
       url = "github:nix-community/NixOS-WSL/main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    hermes-agent.url = "github:NousResearch/hermes-agent/v2026.7.20";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.0";
+    # Zen isn't in nixpkgs; this flake wraps the official upstream release binaries.
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
     # Codex CLI from official release binaries; bump with flakes/codex/update.sh.
     codex = {
       url = "path:./flakes/codex";
