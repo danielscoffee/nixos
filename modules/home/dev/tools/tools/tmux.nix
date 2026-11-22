@@ -11,6 +11,9 @@
     extraConfig = ''
       set -g extended-keys on
       set -g extended-keys-format csi-u
+      # Let apps copy to the outer terminal's clipboard with OSC 52; the
+      # sandboxed agents cannot reach the tmux socket to do it otherwise.
+      set -g set-clipboard on
 
       set-option -g status-position top
       set -g status-bg black

@@ -6,9 +6,12 @@
 # (git top-level of the cwd, else the cwd itself), a fresh /tmp and the
 # paths listed as rw; $HOME is a private persistent directory
 # (~/.local/share/ai-sandbox/home), so keys and tokens in the real home
-# stay invisible unless listed as ro or rw; PID, IPC, UTS and user
-# namespaces are fresh and the network is shared. Nested launches run
-# directly, and AI_SANDBOX=0 bypasses the sandbox altogether.
+# stay invisible unless listed as ro or rw; the only credentials passed
+# in are the gh login, as GH_TOKEN, and the keys in
+# ~/.config/ai-sandbox/env, and the docker socket is exposed only on
+# request; PID, IPC, UTS and user namespaces are fresh and the
+# network is shared. Nested launches run directly, and AI_SANDBOX=0
+# bypasses the sandbox altogether.
 { lib, pkgs }:
 let
   script = pkgs.writeShellApplication {
@@ -29,11 +32,16 @@ let
       a path read-only. $HOME is a private persistent directory, so nothing
       in the real home is visible unless listed; ~/.gitconfig, ~/.config/git
       and ~/.local/bin are always read-only. Relative PATHs are taken from
-      $HOME. PID, IPC and user namespaces are fresh; the network is shared.
+      $HOME. The gh login is passed in as GH_TOKEN and git asks gh for
+      GitHub credentials; KEY=value lines in ~/.config/ai-sandbox/env
+      (mode 600) are exported too. PID, IPC and user namespaces are fresh;
+      the network is shared.
 
-        AI_SANDBOX=0    run COMMAND directly, without a sandbox
-        AI_SANDBOX_RW   extra -w paths, colon-separated
-        AI_SANDBOX_RO   extra -r paths, colon-separated
+        AI_SANDBOX=0         run COMMAND directly, without a sandbox
+        AI_SANDBOX_RW        extra -w paths, colon-separated
+        AI_SANDBOX_RO        extra -r paths, colon-separated
+        AI_SANDBOX_GH=0      keep the gh login (GH_TOKEN) out
+        AI_SANDBOX_DOCKER=1  expose the docker socket named by $DOCKER_HOST
       EOF
         exit 64
       }
@@ -106,6 +114,59 @@ let
       fi
       if [ -n "''${XDG_RUNTIME_DIR:-}" ] && [ "$XDG_RUNTIME_DIR" != "$run" ] && [ -d "$XDG_RUNTIME_DIR" ]; then
         args+=(--tmpfs "$XDG_RUNTIME_DIR")
+      fi
+      # Opt-in: containers can bind-mount anything the user can read,
+      # which undoes the confinement above.
+      if [ "''${AI_SANDBOX_DOCKER:-0}" = 1 ]; then
+        case ''${DOCKER_HOST:-} in
+          unix://*) args+=(--bind-try "''${DOCKER_HOST#unix://}" "''${DOCKER_HOST#unix://}") ;;
+          *) echo "ai-sandbox: DOCKER_HOST is not a unix socket; docker stays unreachable" >&2 ;;
+        esac
+      fi
+
+      # The gh login lives in the hidden home or keyring, so hand it over
+      # as GH_TOKEN (through the environment, which unlike bwrap's argv is
+      # private to the user) and make git ask gh for GitHub credentials
+      # whatever ~/.gitconfig says.
+      if [ "''${AI_SANDBOX_GH:-1}" = 0 ]; then
+        unset GH_TOKEN
+      else
+        if [ -z "''${GH_TOKEN:-}" ] && command -v gh >/dev/null; then
+          GH_TOKEN=$(gh auth token 2>/dev/null || true)
+        fi
+        if [ -n "''${GH_TOKEN:-}" ]; then
+          export GH_TOKEN
+          n=''${GIT_CONFIG_COUNT:-0}
+          for host in https://github.com https://gist.github.com; do
+            for helper in "" "!gh auth git-credential"; do
+              export "GIT_CONFIG_KEY_$n=credential.$host.helper" "GIT_CONFIG_VALUE_$n=$helper"
+              n=$((n + 1))
+            done
+          done
+          export GIT_CONFIG_COUNT=$n
+        fi
+      fi
+
+      # API keys every session should have (TYPESAFE_API_KEY, ...), one
+      # KEY=value per line. Parsed, never sourced; the file itself stays in
+      # the hidden real home, and lines are not echoed back.
+      envfile=''${XDG_CONFIG_HOME:-$HOME/.config}/ai-sandbox/env
+      if [ -f "$envfile" ]; then
+        case $(stat -c %a "$envfile") in
+          [0-7]00) ;;
+          *) echo "ai-sandbox: $envfile is readable by others; run chmod 600 on it" >&2 ;;
+        esac
+        lineno=0
+        while IFS= read -r line || [ -n "$line" ]; do
+          lineno=$((lineno + 1))
+          case $line in "" | '#'*) continue ;; esac
+          if [[ $line =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; then
+            key=''${line%%=*}
+            export "$key=''${line#*=}"
+          else
+            echo "ai-sandbox: $envfile:$lineno: not KEY=value, skipped" >&2
+          fi
+        done <"$envfile"
       fi
       args+=(--bind "$root" "$root")
       for p in "''${ro[@]}"; do

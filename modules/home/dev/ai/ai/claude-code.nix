@@ -6,11 +6,66 @@
   ...
 }:
 let
-  settingsPath = "${config.programs.claude-code.configDir}/settings.json";
+  inherit (config.programs.claude-code) configDir;
+  settingsPath = "${configDir}/settings.json";
   nixSettings = config.home.file.${settingsPath}.source;
 
   src = import ./skill-sources.nix { inherit pkgs inputs; };
   sandbox = import ./sandbox.nix { inherit lib pkgs; };
+  # Official release ahead of nixpkgs; bump with pkgs/claude-code/update.sh.
+  claudePackage = pkgs.claude-code.override {
+    manifest = lib.importJSON ../../../../../pkgs/claude-code/manifest.zst.json;
+  };
+
+  # ~/.codex is writable for the codex plugin; ~/.playwright and
+  # awesome-design-md feed skills.
+  sandboxRw = [
+    ".codex"
+    ".local/share/rtk"
+  ];
+  sandboxRo = [
+    ".playwright"
+    ".local/share/awesome-design-md"
+  ];
+
+  # `claude-work`: a second account with its own login and history in
+  # ~/.claude-work, sharing these managed entries of ~/.claude. Its
+  # sandbox exposes only them, so the main login stays hidden.
+  workConfigDir = "${config.home.homeDirectory}/.claude-work";
+  sharedConfig = [
+    "CLAUDE.md"
+    "RTK.md"
+    "commands"
+    "output-styles"
+    "skills"
+    "workflows"
+  ];
+  # `gh-work`: the GitHub account for work, with its own login in
+  # ~/.config/gh-work (`gh-work auth login`). claude-work hands the
+  # sandbox this login instead of the main one, or none at all.
+  ghWorkConfigDir = "${config.xdg.configHome}/gh-work";
+  ghWork = pkgs.writeShellScriptBin "gh-work" ''
+    unset GH_TOKEN
+    export GH_CONFIG_DIR=${lib.escapeShellArg ghWorkConfigDir}
+    exec ${pkgs.gh}/bin/gh "$@"
+  '';
+  claudeWork = pkgs.writeShellScriptBin "claude-work" ''
+    export CLAUDE_CONFIG_DIR=${lib.escapeShellArg workConfigDir}
+    unset GH_TOKEN
+    export GH_CONFIG_DIR=${lib.escapeShellArg ghWorkConfigDir}
+    exec ${sandbox.script}/bin/ai-sandbox ${
+      lib.escapeShellArgs (
+        lib.concatMap (p: [
+          "-w"
+          p
+        ]) ([ workConfigDir ] ++ sandboxRw)
+        ++ lib.concatMap (p: [
+          "-r"
+          p
+        ]) (map (n: "${configDir}/${n}") sharedConfig ++ sandboxRo)
+      )
+    } -- ${claudePackage}/bin/claude "$@"
+  '';
   # Picked from github:emilkowalski/skills; animate-expo, ask-sonner and
   # write-swift are skipped (no Expo, Sonner or Swift in use), and ask-emil
   # routes to them.
@@ -43,19 +98,25 @@ let
   invokeOnlySkills = [
     "animation-vocabulary"
     "break-ui"
+    "build-threejs-scroll-worlds"
     "bunshin"
     "cast"
     "choreograph"
+    "craftwork-design"
     "design-dna"
+    "diagram-design"
     "find-animation-opportunities"
     "gestures"
     "grill-me"
+    "hallmark"
     "improve-animations"
     "motion-design"
     "paint"
     "ponytail-audit"
     "ponytail-debt"
+    "refactoring-ui"
     "remove-animations"
+    "shader-dev"
     "stop-slop"
     "taste-skill"
     "transitions-dev"
@@ -80,6 +141,10 @@ let
     ln -s ${src.impeccableSkill} $out/impeccable
     ln -s ${src.transitionsDevSource}/skills/transitions-dev $out/transitions-dev
     ln -s ${src.uiUxProMaxSkill} $out/ui-ux-pro-max
+    ln -s ${src.craftworkSkill} $out/craftwork-design
+    ln -s ${src.wondelaiSkills}/refactoring-ui $out/refactoring-ui
+    ln -s ${src.diagramDesignSkill} $out/diagram-design
+    ln -s ${src.frontendSlidesSkill} $out/frontend-slides
     ln -s ${./claude/skills/high-end-frontend} $out/high-end-frontend
     for d in ${src.tasteSkills}/skills/*/ ${src.vercelAgentSkills}/skills/*/; do
       ln -s "$d" "$out/$(basename "$d")"
@@ -110,6 +175,9 @@ let
     done
     ln -s ${src.motionDesignSource}/skills/motion-design $out/motion-design
     ln -s ${src.designDnaSkill} $out/design-dna
+    ln -s ${src.hallmarkSkill} $out/hallmark
+    ln -s ${src.minimaxSkills}/skills/shader-dev $out/shader-dev
+    ln -s ${src.mengtoSkills}/agent-skills/web-design/build-threejs-scroll-worlds $out/build-threejs-scroll-worlds
     for s in bunshin cast paint _jutsu; do
       ln -s ${src.genjutsuSource}/skills/$s $out/$s
     done
@@ -139,23 +207,42 @@ let
 in
 {
   # Claude Code writes to settings.json at runtime (/model, /effort, ...),
-  # so keep it a mutable file: Nix-declared keys win, runtime keys persist.
+  # so keep it a mutable file in both profiles: Nix-declared keys win,
+  # runtime keys persist.
   home.file.${settingsPath}.enable = false;
 
   home.activation.claudeCodeSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    target=${lib.escapeShellArg settingsPath}
-    run mkdir -p "$(dirname "$target")"
-    if [ -L "$target" ]; then
-      run rm "$target"
-    fi
-    if [ -f "$target" ] && ${pkgs.jq}/bin/jq -e . "$target" >/dev/null 2>&1; then
-      tmp="$(mktemp)"
-      ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$target" ${nixSettings} > "$tmp"
-      run install -m644 "$tmp" "$target"
-      rm -f "$tmp"
-    else
-      run install -m644 ${nixSettings} "$target"
-    fi
+    for target in ${
+      lib.escapeShellArgs [
+        settingsPath
+        "${workConfigDir}/settings.json"
+      ]
+    }; do
+      run mkdir -p "$(dirname "$target")"
+      if [ -L "$target" ]; then
+        run rm "$target"
+      fi
+      if [ -f "$target" ] && ${pkgs.jq}/bin/jq -e . "$target" >/dev/null 2>&1; then
+        tmp="$(mktemp)"
+        ${pkgs.jq}/bin/jq -s '.[0] * .[1]' "$target" ${nixSettings} > "$tmp"
+        run install -m644 "$tmp" "$target"
+        rm -f "$tmp"
+      else
+        run install -m644 ${nixSettings} "$target"
+      fi
+    done
+  '';
+
+  home.activation.claudeWorkConfig = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run mkdir -p ${lib.escapeShellArg workConfigDir}
+    for n in ${lib.escapeShellArgs sharedConfig}; do
+      link=${lib.escapeShellArg workConfigDir}/$n
+      if [ -e "$link" ] && [ ! -L "$link" ]; then
+        warnEcho "$link exists; not linking it to ${configDir}/$n"
+      else
+        run ln -sfnT ${lib.escapeShellArg configDir}/"$n" "$link"
+      fi
+    done
   '';
 
   # The sandboxed launcher sets CLAUDE_CONFIG_DIR, which moves the global
@@ -210,28 +297,28 @@ in
 
   programs.claude-code = {
     enable = true;
-    # Runs inside the bubblewrap sandbox; ~/.codex is writable for the
-    # codex plugin and ~/.playwright and awesome-design-md feed skills.
+    # Runs inside the bubblewrap sandbox.
     package = sandbox.wrap {
-      # Official release ahead of nixpkgs; bump with pkgs/claude-code/update.sh.
-      package = pkgs.claude-code.override {
-        manifest = lib.importJSON ../../../../../pkgs/claude-code/manifest.zst.json;
-      };
-      rw = [
-        ".claude"
-        ".codex"
-        ".local/share/rtk"
-      ];
-      ro = [
-        ".playwright"
-        ".local/share/awesome-design-md"
-      ];
+      package = claudePackage;
+      rw = [ ".claude" ] ++ sandboxRw;
+      ro = sandboxRo;
       # Claude rewrites .claude.json atomically, so the sandbox cannot
       # bind that one file; keep it inside the (bound) config dir instead.
       env.CLAUDE_CONFIG_DIR = config.programs.claude-code.configDir;
     };
     inherit skills;
     plugins.codex = "${codexPluginCc}/plugins/codex";
+    # TypeSafe (Jev) skill as upstream's typesafe@typesafe-ai plugin:
+    # /typesafe:typesafe-ai.
+    plugins.typesafe = src.typesafeAiSkills;
+    # REA reverse-engineering MCP server and skill (pkgs/rea).
+    plugins.rea = (pkgs.callPackage ../../../../../pkgs/rea/package.nix { }).plugin;
+    # Fonts, icons, components and references for /craftwork-design;
+    # sign in once through /mcp (OAuth, free account; paid assets need Pro).
+    mcpServers.craftwork = {
+      type = "http";
+      url = "https://craftwork.design/api/mcp";
+    };
 
     settings = {
       model = "claude-opus-5-5";
@@ -288,7 +375,7 @@ in
       - Do not commit, push, force-reset, delete data, or run destructive commands unless explicitly asked.
       - If task touches secrets, credentials, auth, or prod config: pause and ask.
       - For Nix/NixOS: prefer `nix flake check`, `nix build`, `nixos-rebuild dry-run` before switch.
-      - Sessions run inside a bubblewrap sandbox (`ai-sandbox`): only the project (git top-level), `/tmp` and `~/.claude` are writable, and `$HOME` is a private scratch home without SSH, GPG, gh or npm credentials. Failed writes or missing credentials elsewhere are by design: report them instead of working around them.
+      - Sessions run inside a bubblewrap sandbox (`ai-sandbox`): only the project (git top-level), `/tmp` and `~/.claude` are writable, and `$HOME` is a private scratch home without SSH, GPG or npm credentials. The gh login is available as `GH_TOKEN`, so `gh` and git over HTTPS to GitHub work; docker is reachable only in sessions launched with `AI_SANDBOX_DOCKER=1`. Failed writes or missing credentials elsewhere are by design: report them instead of working around them.
 
       @RTK.md
     '';
@@ -414,6 +501,8 @@ in
   };
 
   home.packages = with pkgs; [
+    claudeWork
+    ghWork
     nil
     nixfmt
     basedpyright

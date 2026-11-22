@@ -11,21 +11,15 @@
     ./ai/pi.nix
   ];
 
-  nixpkgs.overlays = [
-    (_: prev: {
-      rtk = prev.rtk.overrideAttrs {
-        # Rust 1.97 exposes dead code in rtk 0.43.0 test builds.
-        # Remove after nixos-unstable includes nixpkgs 2f08d991.
-        env.RUSTFLAGS = "--cap-lints warn";
-      };
-    })
-  ];
-
   home.packages = [
     (import ./ai/skill-sources.nix { inherit pkgs inputs; }).graphifyCli
     # CLI behind the `seo` skill; pinned so the skill never runs `npm i -g`.
     (pkgs.callPackage ../../../../pkgs/seo/package.nix { })
+    # CLI behind the rea plugin; its skill prefers an installed `rea` to npx.
+    (pkgs.callPackage ../../../../pkgs/rea/package.nix { })
     pkgs.rtk
+    # Headless browser (CDP, render + stealth) for agents and scraping.
+    pkgs.obscura
     # `ai-sandbox -- CMD` runs any command in the agents' sandbox.
     (import ./ai/sandbox.nix { inherit lib pkgs; }).script
   ];

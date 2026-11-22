@@ -1,6 +1,6 @@
 # Third-party agent skills shared by Pi, Claude Code and Codex. Most are
-# `flake = false` inputs in flake.nix; impeccable and create-readme are
-# pinned here by hand.
+# `flake = false` inputs in flake.nix; impeccable, create-readme and
+# craftwork-design are pinned here by hand.
 { pkgs, inputs }:
 let
   # nixpkgs' graphify re-execs `sys.executable -m graphify`, which fails from
@@ -75,6 +75,9 @@ in
   seoSource = inputs.seo-skill;
   # PolyForm Noncommercial 1.0.0.
   onetakeSkill = inputs.onetake;
+  # TypeSafe (Jev) agent skill; the repo root is also the Claude Code
+  # plugin `typesafe`.
+  typesafeAiSkills = inputs.typesafe-ai-skills;
   stopSlopSkill = inputs.stop-slop;
   transitionsDevSource = inputs.transitions-dev;
   # Only SKILL.md + LICENSE: the repo root also carries .claude-plugin/,
@@ -164,6 +167,81 @@ in
       cp -r ${src}/SKILL.md ${src}/LICENSE ${src}/references ${src}/scripts $out/
       chmod -R u+w $out
       rm -r $out/scripts/test
+    '';
+  # Most theme palettes live only in the repo's site/css/tokens.css, so
+  # point links that leave the skill folder (site/, docs/) at the source.
+  hallmarkSkill =
+    let
+      src = inputs.hallmark;
+    in
+    pkgs.runCommandLocal "hallmark-skill" { } ''
+      cp -r ${src}/skills/hallmark $out
+      chmod -R u+w $out
+      install -Dm644 ${src}/LICENSE $out/LICENSE
+      find $out -name '*.md' -exec sed -i -E 's#\]\((\.\./)+(site|docs)/#](${src}/\2/#g' {} +
+    '';
+  # skills/shader-dev.
+  minimaxSkills = inputs.minimax-skills;
+  # agent-skills/web-design/build-threejs-scroll-worlds.
+  mengtoSkills = inputs.mengto-skills;
+  # Onboarding writes brand tokens into the installed style-guide.md,
+  # which is read-only here; route it through the profile library and
+  # project marker the skill already supports.
+  diagramDesignSkill =
+    let
+      src = inputs.diagram-design;
+    in
+    pkgs.runCommandLocal "diagram-design-skill" { } ''
+      cp -r ${src}/skills/diagram-design $out
+      chmod -R u+w $out
+      substituteInPlace $out/SKILL.md \
+        --replace-fail 'That reference owns failures, the protected default, and save behavior.' \
+        'That reference owns failures, the protected default, and save behavior.
+
+      **Read-only install.** This copy lives in the Nix store, so `references/style-guide.md` cannot be written. Wherever onboarding or `load` would write the working copy, save the full guide (the shipped body with the new tokens applied) as a profile with `save` from `references/profiles.md` instead, then, if the user agrees, select it with the project marker. Keeping the default skin means the marker `profile: default`.'
+    '';
+  # Point the scripts at Nix tools: python-pptx for PPTX import, and for
+  # PDF export nixpkgs' playwright with the system Chromium instead of an
+  # npm install and a downloaded browser, which cannot run on NixOS.
+  frontendSlidesSkill =
+    let
+      src = inputs.frontend-slides;
+      python = pkgs.python3.withPackages (ps: [ ps.python-pptx ]);
+    in
+    pkgs.runCommandLocal "frontend-slides-skill" { } ''
+      cp -r ${src}/plugins/frontend-slides/skills/frontend-slides $out
+      chmod -R u+w $out
+      substituteInPlace $out/SKILL.md \
+        --replace-fail 'Run `python scripts/extract-pptx.py <input.pptx> <output_dir>` (install python-pptx if needed: `pip install python-pptx`)' \
+          'Run `${python.interpreter} '"$out"'/scripts/extract-pptx.py <input.pptx> <output_dir>`' \
+        --replace-fail 'bash scripts/' "bash $out/scripts/"
+      substituteInPlace $out/scripts/extract-pptx.py \
+        --replace-fail '#!/usr/bin/env python3' '#!${python.interpreter}'
+      substituteInPlace $out/scripts/export-pdf.sh \
+        --replace-fail 'npm install playwright &>/dev/null' \
+          'mkdir -p node_modules && ln -s ${pkgs.playwright-test}/lib/node_modules/playwright node_modules/playwright' \
+        --replace-fail 'npx playwright install chromium 2>/dev/null' ':' \
+        --replace-fail 'await chromium.launch()' \
+          "await chromium.launch({ executablePath: '${pkgs.lib.getExe pkgs.chromium}' })"
+    '';
+  # refactoring-ui.
+  wondelaiSkills = inputs.wondelai-skills;
+  # Craftwork publishes its skill (what @craftwork-design/wizard installs)
+  # only at the unversioned https://craftwork.design/SKILL.md, with no
+  # license, so pin a Wayback snapshot of it instead of vendoring; the
+  # archive serves it gzipped. To update, request web.archive.org/save/
+  # of that URL and pin the new timestamp. Its resource tools come from
+  # the craftwork MCP server in claude-code.nix.
+  craftworkSkill =
+    let
+      skill = pkgs.fetchurl {
+        url = "https://web.archive.org/web/20261104003426id_/https://craftwork.design/SKILL.md";
+        hash = "sha256-hyQcdgJgVql2w5oi5EbKv3Owacxm04VDS/t2THHBvR8=";
+      };
+    in
+    pkgs.runCommandLocal "craftwork-design-skill" { } ''
+      mkdir -p $out
+      gzip -dc ${skill} > $out/SKILL.md
     '';
   # Moved out of anthropics/claude-code; ships SKILL.md + LICENSE.txt.
   frontendDesignSkill = "${inputs.anthropic-skills}/skills/frontend-design";

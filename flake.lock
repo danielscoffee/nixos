@@ -80,6 +80,22 @@
         "type": "github"
       }
     },
+    "diagram-design": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793730701,
+        "narHash": "sha256-/JrAs1HS7Pwtlpsd1JX8tTiKVzi3iG+baO4O3j7u69c=",
+        "owner": "cathrynlavery",
+        "repo": "diagram-design",
+        "rev": "f24d98b05e2d7a5e68c2dedfe46e5b7173f50118",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cathrynlavery",
+        "repo": "diagram-design",
+        "type": "github"
+      }
+    },
     "emil-skills": {
       "flake": false,
       "locked": {
@@ -133,6 +149,22 @@
         "type": "github"
       }
     },
+    "frontend-slides": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1782245298,
+        "narHash": "sha256-qp2oCn5+YbMZrWCnN7zt/ee1nm/vBGsdb+AIUjIldyY=",
+        "owner": "zarazhangrui",
+        "repo": "frontend-slides",
+        "rev": "9906a34d640d2111f724544cbc50f7f130569ae1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "zarazhangrui",
+        "repo": "frontend-slides",
+        "type": "github"
+      }
+    },
     "genjutsu": {
       "flake": false,
       "locked": {
@@ -162,6 +194,22 @@
       "original": {
         "owner": "greensock",
         "repo": "gsap-skills",
+        "type": "github"
+      }
+    },
+    "hallmark": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1786033158,
+        "narHash": "sha256-JflLR1ZgJZuqktK8rnYu7P0l0lKbB+MoQzs/SY/gcJs=",
+        "owner": "nutlope",
+        "repo": "hallmark",
+        "rev": "13ac0ec7e148655948100b6396439e481361d690",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nutlope",
+        "repo": "hallmark",
         "type": "github"
       }
     },
@@ -244,6 +292,38 @@
       "original": {
         "owner": "blader",
         "repo": "humanizer",
+        "type": "github"
+      }
+    },
+    "mengto-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793687201,
+        "narHash": "sha256-3+WE8ldsPOw4SJ2aM5ZeL6jU8/NyNeXvE5yuk/ofe7U=",
+        "owner": "MengTo",
+        "repo": "Skills",
+        "rev": "1de14e21b2ba8937c0f7f6ddca581cf7cd9d94af",
+        "type": "github"
+      },
+      "original": {
+        "owner": "MengTo",
+        "repo": "Skills",
+        "type": "github"
+      }
+    },
+    "minimax-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1776505713,
+        "narHash": "sha256-MSGVbqDtNOLFA114oYph0QnUI69IUFrQ8ox8RNo0ncU=",
+        "owner": "MiniMax-AI",
+        "repo": "skills",
+        "rev": "60aaae52bb2af8162732751a4332f62a5fef518b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "MiniMax-AI",
+        "repo": "skills",
         "type": "github"
       }
     },
@@ -443,12 +523,17 @@
         "codex": "codex",
         "codex-plugin-cc": "codex-plugin-cc",
         "design-dna": "design-dna",
+        "diagram-design": "diagram-design",
         "emil-skills": "emil-skills",
+        "frontend-slides": "frontend-slides",
         "genjutsu": "genjutsu",
         "gsap-skills": "gsap-skills",
+        "hallmark": "hallmark",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "humanizer": "humanizer",
+        "mengto-skills": "mengto-skills",
+        "minimax-skills": "minimax-skills",
         "motion-design-skill": "motion-design-skill",
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_2",
@@ -464,6 +549,7 @@
         "typesafe-ai-skills": "typesafe-ai-skills",
         "ui-ux-pro-max-skill": "ui-ux-pro-max-skill",
         "vercel-agent-skills": "vercel-agent-skills",
+        "wondelai-skills": "wondelai-skills",
         "zen-browser": "zen-browser"
       }
     },
@@ -634,6 +720,22 @@
       "original": {
         "owner": "vercel-labs",
         "repo": "agent-skills",
+        "type": "github"
+      }
+    },
+    "wondelai-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793628774,
+        "narHash": "sha256-kf+SFe1irsjD/SQvK1DUbJK2CXJCntCJ9u+BWd4wDFY=",
+        "owner": "wondelai",
+        "repo": "skills",
+        "rev": "d8d5d75f83da9f16d8aad5bab5f5b341a4770a30",
+        "type": "github"
+      },
+      "original": {
+        "owner": "wondelai",
+        "repo": "skills",
         "type": "github"
       }
     },

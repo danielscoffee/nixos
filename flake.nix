@@ -42,8 +42,16 @@
       url = "github:zanwei/design-dna";
       flake = false;
     };
+    diagram-design = {
+      url = "github:cathrynlavery/diagram-design";
+      flake = false;
+    };
     emil-skills = {
       url = "github:emilkowalski/skills";
+      flake = false;
+    };
+    frontend-slides = {
+      url = "github:zarazhangrui/frontend-slides";
       flake = false;
     };
     genjutsu = {
@@ -54,8 +62,20 @@
       url = "github:greensock/gsap-skills";
       flake = false;
     };
+    hallmark = {
+      url = "github:nutlope/hallmark";
+      flake = false;
+    };
     humanizer = {
       url = "github:blader/humanizer";
+      flake = false;
+    };
+    mengto-skills = {
+      url = "github:MengTo/Skills";
+      flake = false;
+    };
+    minimax-skills = {
+      url = "github:MiniMax-AI/skills";
       flake = false;
     };
     motion-design-skill = {
@@ -109,6 +129,10 @@
     };
     vercel-agent-skills = {
       url = "github:vercel-labs/agent-skills";
+      flake = false;
+    };
+    wondelai-skills = {
+      url = "github:wondelai/skills";
       flake = false;
     };
   };

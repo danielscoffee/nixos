@@ -12,7 +12,6 @@
 
     shellAliases = {
       cd = "z";
-      claude-work = "CLAUDE_CONFIG_DIR=~/.claude-work claude";
       nsw = "nvim --suppress-deprecation-warnings";
     };
 

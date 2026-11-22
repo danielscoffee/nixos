@@ -13,10 +13,10 @@ let
     graphifySkills
     securityAuditSkill
     onetakeSkill
+    typesafeAiSkills
     ;
   sandbox = import ./sandbox.nix { inherit lib pkgs; };
   awesomeDesignMd = inputs.awesome-design-md;
-  typesafeAiSkills = inputs.typesafe-ai-skills;
   # Deps come from package-lock.json's integrity hashes (no npmDepsHash), so
   # `make update` can move the source on its own.
   playwrightCli = pkgs.buildNpmPackage (finalAttrs: {

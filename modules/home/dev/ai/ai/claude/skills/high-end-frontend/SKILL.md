@@ -52,6 +52,8 @@ These packs are invoke-only, so they never load on their own. Once a layer has i
 - **GSAP:** `~/.claude/skills/gsap-core/SKILL.md`, then `gsap-react`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-plugins`, or `gsap-frameworks` (Vue, Svelte) in the same folder.
 - **React Three Fiber:** `~/.claude/skills/_jutsu/threejs-r3f/SKILL.md`.
 - **Vanilla three.js:** `~/.claude/skills/threejs-*/SKILL.md`. They were written around r160, so read `uv2` as `uv1` with `texture.channel`, finish the post-processing chain with `OutputPass`, use physical light intensities, and import `ContactShadows` from drei only.
+- **Scroll-driven 3D world** (native scroll travels one persistent three.js scene): `~/.claude/skills/build-threejs-scroll-worlds/SKILL.md`.
+- **Raw GLSL (SDFs, ray marching, noise, fluids, ShaderToy ports):** `~/.claude/skills/shader-dev/SKILL.md` and its routing table.
 - **Drop-in transitions:** `~/.claude/skills/transitions-dev/SKILL.md` and its numbered reference files.
 - **Motion personality and choreography:** `~/.claude/skills/motion-design/SKILL.md`.
 - **Reference UI to measured tokens:** `~/.claude/skills/design-dna/SKILL.md`. Its color-measurement scripts need `sharp`, which cannot install into the read-only skill folder; skip that step and say so.
@@ -61,6 +63,7 @@ The user runs genjutsu's pipelines directly: `/cast` for one effect or section, 
 ## 7. Hand-offs
 
 - Aesthetic direction: `impeccable`; the user can run `/taste-skill` for a second direction
+- Scored hierarchy, spacing, color and depth audit: `~/.claude/skills/refactoring-ui/SKILL.md`
 - Motion craft and motion review: `animate`, `emil-design-eng`, `apple-design`, `review-animations`
 - Palettes, font pairings, and per-stack UI rules: `~/.claude/skills/ui-ux-pro-max/SKILL.md` and its search script
 - React performance: `react-best-practices`

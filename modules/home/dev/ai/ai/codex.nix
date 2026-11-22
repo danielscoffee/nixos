@@ -9,12 +9,13 @@ let
   sandbox = import ./sandbox.nix { inherit lib pkgs; };
   # The engineering half of Claude Code's skills: shared local skills,
   # Graphify, Ponytail and security-audit (no frontend/design picks),
-  # plus onetake.
+  # plus onetake and TypeSafe (Jev).
   skills = pkgs.runCommandLocal "codex-shared-skills" { } ''
     mkdir -p $out
     ln -s ${src.graphifySkills}/codex $out/graphify
     ln -s ${src.securityAuditSkill}/skills/security-audit $out/security-audit
     ln -s ${src.onetakeSkill} $out/onetake
+    ln -s ${src.typesafeAiSkills}/skills/typesafe-ai $out/typesafe-ai
     for d in ${src.ponytailSkills}/*/; do
       ln -s "$d" "$out/$(basename "$d")"
     done
@@ -106,12 +107,14 @@ in
       - Do not commit, push, force-reset, delete data, or run destructive commands unless explicitly asked.
       - If task touches secrets, credentials, auth, or prod config: pause and ask.
       - For Nix/NixOS: prefer `nix flake check`, `nix build`, `nixos-rebuild dry-run` before switch.
-      - Sessions run inside a bubblewrap sandbox (`ai-sandbox`): only the project (git top-level), `/tmp` and `~/.codex` are writable, and `$HOME` is a private scratch home without SSH, GPG, gh or npm credentials. Failed writes or missing credentials elsewhere are by design: report them instead of working around them.
+      - Sessions run inside a bubblewrap sandbox (`ai-sandbox`): only the project (git top-level), `/tmp` and `~/.codex` are writable, and `$HOME` is a private scratch home without SSH, GPG or npm credentials. The gh login is available as `GH_TOKEN`, so `gh` and git over HTTPS to GitHub work; docker is reachable only in sessions launched with `AI_SANDBOX_DOCKER=1`. Failed writes or missing credentials elsewhere are by design: report them instead of working around them.
 
       @/home/daniel/.codex/RTK.md
     '';
 
     inherit skills;
+    # REA reverse-engineering MCP server and skill (pkgs/rea).
+    plugins = [ (pkgs.callPackage ../../../../../pkgs/rea/package.nix { }).plugin ];
 
     rules = {
       default = ''
