@@ -5,4 +5,9 @@
     dedicatedServer.openFirewall = true;
     localNetworkGameTransfers.openFirewall = true;
   };
+
+  programs.gamemode = {
+    enable = true;
+    settings.general.renice = 10;
+  };
 }
