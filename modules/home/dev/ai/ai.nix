@@ -6,6 +6,7 @@
 }:
 {
   imports = [
+    ./ai/antigravity.nix
     ./ai/codex.nix
     ./ai/claude-code.nix
     ./ai/pi.nix

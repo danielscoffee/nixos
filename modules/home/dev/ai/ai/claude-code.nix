@@ -211,6 +211,22 @@ in
   # runtime keys persist.
   home.file.${settingsPath}.enable = false;
 
+  # Moving a skill into invokeOnlySkills turns its home-files entry from a
+  # whole-directory symlink into a real directory. Home Manager's cleanOldGen
+  # skips paths that still exist in newGenFiles, and linkNewGen's `mkdir -p` for
+  # nested subdirs (e.g. references/) then traverses the stale symlink into
+  # /nix/store (EROFS). Clear any symlink where newGenFiles now has a directory.
+  home.activation.claudeCodeUnlinkReplacedDirs = lib.hm.dag.entryBefore [ "linkGeneration" ] ''
+    newGenFiles="$(readlink -e "$newGenPath/home-files")"
+    if [ -n "$newGenFiles" ]; then
+      while IFS= read -r -d "" relDir; do
+        if [ -L "$HOME/$relDir" ]; then
+          run rm -- "$HOME/$relDir"
+        fi
+      done < <(${pkgs.findutils}/bin/find "$newGenFiles" -mindepth 1 -type d -printf '%P\0')
+    fi
+  '';
+
   home.activation.claudeCodeSettings = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     for target in ${
       lib.escapeShellArgs [

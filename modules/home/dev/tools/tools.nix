@@ -13,6 +13,7 @@ let
 in
 {
   imports = [
+    ./tools/cmux.nix
     ./tools/fzf.nix
     ./tools/kitty.nix
     ./tools/tmux.nix

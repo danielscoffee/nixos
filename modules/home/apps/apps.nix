@@ -39,6 +39,7 @@
     bitwarden-desktop
     chromium
     discord
+    vesktop
     flameshot
     droidcam
     spotify
