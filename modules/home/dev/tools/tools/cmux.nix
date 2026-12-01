@@ -42,4 +42,10 @@ let
 in
 {
   home.packages = [ cmux ];
+
+  # Match the tmux prefix (M-s in tmux.nix) instead of cmux's Ctrl-b default.
+  # Pressing Alt-s twice sends a literal Alt-s through (send-prefix follows).
+  xdg.configFile."cmux/cmux-tui.json".text = builtins.toJSON {
+    keys.prefix = "alt+s";
+  };
 }

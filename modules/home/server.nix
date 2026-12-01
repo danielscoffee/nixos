@@ -4,6 +4,7 @@
   imports = [
     ./dev/shell/fish.nix
     ./dev/shell/starship.nix
+    ./dev/tools/tools/cmux.nix
     ./dev/tools/tools/fzf.nix
     ./dev/tools/tools/tmux.nix
     ./dev/langs/langs.nix
