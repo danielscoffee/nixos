@@ -321,8 +321,8 @@ in
     settings = {
       defaultProjectTrust = "ask";
       defaultProvider = "openai-codex";
-      defaultModel = "gpt-6.1-sol";
-      defaultThinkingLevel = "max";
+      defaultModel = "gpt-6.2-sol";
+      defaultThinkingLevel = "xhigh";
 
       packages = [
         "npm:pi-caveman@1.0.8"

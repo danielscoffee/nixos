@@ -83,10 +83,10 @@ in
       check_for_update_on_startup = false;
       features.daemon_auto_start = false;
 
-      model = "gpt-6-astra";
+      model = "gpt-6.2-sol";
       approval_policy = "on-request";
       sandbox_mode = "workspace-write";
-      model_reasoning_effort = "medium";
+      model_reasoning_effort = "xhigh";
 
       shell_environment_policy = {
         "inherit" = "core";

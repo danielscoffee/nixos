@@ -18,6 +18,10 @@ in
   home.packages = [
     (sandbox.wrap {
       package = antigravityCli;
+      defaultArgs = [
+        "--model"
+        "Orchestrator (Carbon)"
+      ];
       rw = [
         ".gemini"
         ".local/share/rtk"

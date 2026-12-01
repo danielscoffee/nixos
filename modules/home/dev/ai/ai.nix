@@ -18,6 +18,7 @@
     (pkgs.callPackage ../../../../pkgs/seo/package.nix { })
     # CLI behind the rea plugin; its skill prefers an installed `rea` to npx.
     (pkgs.callPackage ../../../../pkgs/rea/package.nix { })
+    pkgs.muse-code
     pkgs.rtk
     # Headless browser (CDP, render + stealth) for agents and scraping.
     pkgs.obscura

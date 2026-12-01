@@ -203,11 +203,13 @@ in
   # Replace the main program of `package` with one that runs inside the
   # sandbox. rw and ro list paths (relative to $HOME, or absolute) to
   # expose; env gives variable defaults the launcher exports first, as
-  # shell text, so "$HOME/x" expands at run time.
+  # shell text, so "$HOME/x" expands at run time. defaultArgs go before
+  # caller-supplied arguments.
   wrap =
     {
       package,
       exe ? package.meta.mainProgram,
+      defaultArgs ? [ ],
       rw ? [ ],
       ro ? [ ],
       env ? { },
@@ -238,7 +240,9 @@ in
         rm "$out/bin/${exe}"
         cat > "$out/bin/${exe}" <<'EOF'
         #!${pkgs.runtimeShell}
-        ${exports}exec ${script}/bin/ai-sandbox ${flags} -- ${package}/bin/${exe} "$@"
+        ${exports}exec ${script}/bin/ai-sandbox ${flags} -- ${
+          lib.escapeShellArgs ([ "${package}/bin/${exe}" ] ++ defaultArgs)
+        } "$@"
         EOF
         chmod +x "$out/bin/${exe}"
       '';
