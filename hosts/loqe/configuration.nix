@@ -8,6 +8,7 @@
 
   networking.hostName = "coffee";
   networking.firewall.enable = false;
+  services.nordvpn.enable = true;
 
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware.nvidia = {
