@@ -14,7 +14,19 @@ set $mod Mod4
 
 # Font for window titles. Will also be used by the bar unless a different font
 # is used in the bar {} block below.
-font pango:Adwaita Mono Regular 8
+# Tiny on purpose: i3 only uses it for the stacked/tabbed title strip, which
+# picom hides; size 1 shrinks that strip to ~8px. (i3's own error bar would be
+# unreadable; the Super+Shift+e exit bar sets its own font.)
+font pango:FiraCode Nerd Font 1
+
+# Rosé Pine. Only visible on tabbed/stacked tab bars (no borders/title bars).
+# class                 border  bg      text    indicator child_border
+client.focused          #ebbcba #26233a #e0def4 #ebbcba   #ebbcba
+client.focused_inactive #26233a #1f1d2e #908caa #26233a   #26233a
+client.unfocused        #191724 #191724 #6e6a86 #191724   #191724
+client.urgent           #eb6f92 #eb6f92 #191724 #eb6f92   #eb6f92
+client.placeholder      #191724 #191724 #6e6a86 #191724   #191724
+client.background       #191724
 
 # This font is widely installed, provides lots of unicode glyphs, right-to-left
 # text rendering and scalability on retina/hidpi displays (thanks to pango).
@@ -29,11 +41,12 @@ exec --no-startup-id dex --autostart --environment i3
 
 # xss-lock grabs a logind suspend inhibit lock and will use i3lock to lock the
 # screen before suspend. Use loginctl lock-session to lock your screen.
-exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork
+exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork -c 191724
 
 # NetworkManager is the most popular way to manage wireless networks on Linux,
 # and nm-applet is a desktop environment-independent system tray GUI for it.
-exec --no-startup-id nm-applet
+# --indicator: dshell's tray only speaks StatusNotifierItem, not XEmbed.
+exec --no-startup-id nm-applet --indicator
 
 # Use pactl to adjust volume in PulseAudio.
 set $refresh_i3status killall -SIGUSR1 i3status
@@ -41,8 +54,10 @@ bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT
 bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -10% && $refresh_i3status
 bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
 bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
-bindsym XF86PowerOff exec --no-startup-id ~/.config/rofi/powermenu/type-2/powermenu.sh
-bindsym $mod+Shift+i exec i3lock -c 000000 # Locks with a black screen
+# `open`, not `toggle`: this laptop has two power-button input devices
+# (PNP0C0C + LNXPWRBN), so one press can arrive twice and toggle it shut.
+bindsym XF86PowerOff exec --no-startup-id quickshell ipc -c dshell call powermenu open
+bindsym $mod+Shift+i exec i3lock -c 191724 # Locks with a Rosé Pine base screen
 bindsym Print exec --no-startup-id flameshot gui
 
 # Use Mouse+$mod to drag floating windows to their wanted position
@@ -99,6 +114,9 @@ bindsym $mod+v split v
 bindsym $mod+f fullscreen toggle
 
 # change container layout (stacked, tabbed, toggle split)
+# Stacked/tabbed show only the focused window; Super+j/k/l/ç switches. i3
+# always draws a title strip for these, so picom makes it invisible
+# (opacity-rule on class i3-frame) and the tiny i3 font keeps it a few px.
 bindsym $mod+s layout stacking
 bindsym $mod+w layout tabbed
 bindsym $mod+e layout toggle split
@@ -152,8 +170,21 @@ bindsym $mod+Shift+8 move container to workspace number $ws8
 bindsym $mod+Shift+9 move container to workspace number $ws9
 bindsym $mod+Shift+0 move container to workspace number $ws10
 
-# no border
-# for_window [class="^.*"] border pixel 0
+# No title bars or borders on any window; dshell shows the focused title.
+# (Tabbed/stacked containers still draw their tab bar.)
+default_border none
+default_floating_border none
+for_window [all] border none
+# Windows that already existed keep their old border; strip them on start/restart.
+exec_always --no-startup-id i3-msg '[all] border none'
+
+# Gaps so picom's rounded corners show. Keep in sync with Theme.gap (dshell).
+gaps inner 10
+
+# When an app asks for focus (a link opening in the browser, "Open Spotify"
+# in dshell, a tray item raising its window), switch to it, even on another
+# workspace. Default "smart" only marks it urgent there.
+focus_on_window_activation focus
 
 # reload the configuration file
 bindsym $mod+Shift+c reload
@@ -189,8 +220,6 @@ mode "resize" {
 
 bindsym $mod+r mode "resize"
 
-# Start i3bar to display a workspace bar (plus the system information i3status
-# finds out, if available)
-bar {
-        status_command i3status -c ~/.config/i3status/i3status.conf
-}
+# Bar: dshell (Quickshell, ~/nixos/dotfiles/quickshell/dshell). exec_always
+# relaunches it on in-place restart ($mod+Shift+r); it doesn't reconnect to i3 IPC.
+exec_always --no-startup-id quickshell kill -c dshell; quickshell -c dshell

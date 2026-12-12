@@ -1,10 +1,30 @@
 { pkgs, inputs, ... }:
+let
+  # Discord 1.0.171 only registers modules via its native updater, which nixpkgs
+  # disables -> "Cannot find module 'discord_desktop_core'". Backport of nixpkgs
+  # 6199c76f81 (point build_info.json at the bundled modules). Idempotent with the
+  # upstream fix; drop once nixos-unstable includes it.
+  discord = pkgs.discord.override {
+    unwrappedDiscord = pkgs.discord.unwrappedDiscord.overrideAttrs (old: {
+      postInstall = (old.postInstall or "") + ''
+        for app in $out/opt/*/; do
+          ${pkgs.jq}/bin/jq --arg root "''${app}modules" \
+            '. + { disableUpdater: true, localModulesRoot: $root }' \
+            "$app/resources/build_info.json" > build_info.json
+          install -m444 build_info.json "$app/resources/build_info.json"
+        done
+      '';
+    });
+  };
+in
 {
   imports = [
     ./apps/obs.nix
     ./apps/dunst.nix
     ./apps/chatgpt.nix
     ./apps/claude-desktop.nix
+    ./apps/quickshell.nix
+    ./apps/picom.nix
   ];
 
   xdg.configFile."television" = {
@@ -38,7 +58,7 @@
     obsidian
     bitwarden-desktop
     chromium
-    discord
+    discord # local override above
     vesktop
     flameshot
     droidcam
