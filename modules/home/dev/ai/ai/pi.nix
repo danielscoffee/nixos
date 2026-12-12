@@ -325,14 +325,14 @@ in
       defaultThinkingLevel = "xhigh";
 
       packages = [
-        "npm:pi-caveman@1.0.8"
+        "npm:pi-caveman@1.0.12"
         "npm:pi-superpowers@0.2.0"
-        "npm:pi-web-access@0.38.0"
-        "npm:pi-subagents@0.77.0"
-        "npm:pi-lens@4.4.3"
-        "npm:pi-powerline-footer@0.12.2"
+        "npm:pi-web-access@0.48.0"
+        "npm:pi-subagents@0.90.0"
+        "npm:pi-lens@4.6.1"
+        "npm:pi-powerline-footer@0.22.0"
         "npm:@ayulab/pi-rewind@0.4.6"
-        "npm:@dietrichgebert/ponytail@4.9.0"
+        "npm:@dietrichgebert/ponytail@5.3.3"
         "npm:pi-advisor@0.3.0"
       ];
     };

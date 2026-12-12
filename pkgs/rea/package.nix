@@ -15,7 +15,7 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "rea";
-  version = "6.9.0";
+  version = "7.1.0";
 
   src = lib.fileset.toSource {
     root = ./.;
@@ -24,7 +24,7 @@ buildNpmPackage (finalAttrs: {
       ./package-lock.json
     ];
   };
-  npmDepsHash = "sha256-XyBcc/QzMN7Shbpv+YiEDPCkeg7i75BPa2sHcn752cY=";
+  npmDepsHash = "sha256-GEUewxxCvsBklV1qGEOSw9Sm88x5zlKFRXcGefPNHwc=";
 
   # Only the optional frida ships an install script (it downloads a
   # prebuilt binding); REA imports it lazily and reports Frida as

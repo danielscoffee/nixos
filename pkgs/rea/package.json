@@ -1,6 +1,6 @@
 {
   "name": "rea-cli",
-  "version": "6.9.0",
+  "version": "7.1.0",
   "private": true,
-  "dependencies": { "rea-agents": "6.9.0" }
+  "dependencies": { "rea-agents": "7.1.0" }
 }

@@ -11,7 +11,6 @@
       url = "github:nix-community/NixOS-WSL/main";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    hermes-agent.url = "github:NousResearch/hermes-agent/v0.23.0";
     # Zen isn't in nixpkgs; this flake wraps the official upstream release binaries.
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
@@ -100,7 +99,7 @@
     };
     # Tag must match the seo CLI in pkgs/seo; bump both together.
     seo-skill = {
-      url = "github:iannuttall/seo/v0.25.0";
+      url = "github:iannuttall/seo/v0.70.3";
       flake = false;
     };
     stop-slop = {

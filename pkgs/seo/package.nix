@@ -12,7 +12,7 @@
 }:
 buildNpmPackage {
   pname = "seo";
-  version = "0.25.0";
+  version = "0.70.3";
 
   src = lib.fileset.toSource {
     root = ./.;
@@ -21,7 +21,7 @@ buildNpmPackage {
       ./package-lock.json
     ];
   };
-  npmDepsHash = "sha256-fg6D2ZgWI72AZOupyVgUKFzgVK+Hgopi5H0mgUzDlc0=";
+  npmDepsHash = "sha256-1sCrl9/NCN3Civj3aeNLH0cGYstXlm9yx4AjKkmwCpc=";
 
   # No dependency ships an install script; nothing to build.
   npmFlags = [ "--ignore-scripts" ];

@@ -98,18 +98,18 @@ in
       src = pkgs.fetchFromGitHub {
         owner = "pbakaus";
         repo = "impeccable";
-        rev = "b49177d32788f2dc585c42831d845dacf1ebed2c";
-        hash = "sha256-vtmRhNPnX974JYvn5BKXeJ1JpBusS/0O57zTPVxbJPg=";
+        rev = "8693e5f8046858886ab24a99ab1051b2ef0797ae";
+        hash = "sha256-AFIxCmtWchrwCkuSGzeNTOm3NYpjohZ42RtoFehIyaU=";
       };
-      engineVersion = "0.1.27";
+      engineVersion = "0.1.42";
       engines = {
         x86_64-linux = {
           arch = "linux-x64";
-          hash = "sha256-QdZulFvN/FYABbYa0LayMSsSSJADkmLy5jMi7ycJzP0=";
+          hash = "sha256-E7MhZcN6aTv8PyoGb08P/nlB+nh0AZmsMVLw6oEponQ=";
         };
         aarch64-linux = {
           arch = "linux-arm64";
-          hash = "sha256-bOthiMgK20tPzAch5nfiEk15W44kNZmtDXvqMzabLJw=";
+          hash = "sha256-TIcCfej2Mel/+c41q/bFpFiftTP+E8XQEQ4RpSa1s/g=";
         };
       };
       engine = engines.${pkgs.stdenv.hostPlatform.system} or null;
@@ -135,9 +135,9 @@ in
         install -Dm755 ${engineBin} $out/scripts/bin/${engine.arch}/impeccable
       ''
     );
-  # Upstream ships this as a plugin and resolves its search tool through
-  # $CLAUDE_PLUGIN_ROOT; as a plain skill, point those paths at the skill
-  # itself. Its test suite stays out.
+  # SKILL.md runs its search tool by relative path (`python scripts/search.py`)
+  # and asks the agent to swap in the skill's absolute path; do that here so
+  # it works from the project directory. Its test suite stays out.
   uiUxProMaxSkill =
     let
       src = inputs.ui-ux-pro-max-skill;
@@ -147,7 +147,7 @@ in
       chmod -R u+w $out
       rm -r $out/scripts/tests
       substituteInPlace $out/SKILL.md \
-        --replace-fail '"''${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/' "\"$out/"
+        --replace-fail 'python scripts/search.py' "python \"$out/scripts/search.py\""
     '';
   # UI/motion packs for Claude Code, installed invoke-only and reached
   # through the high-end-frontend skill.
