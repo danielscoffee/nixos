@@ -11,6 +11,7 @@ let
   nixSettings = config.home.file.${settingsPath}.source;
 
   src = import ./skill-sources.nix { inherit pkgs inputs; };
+  agents = import ./agents.nix { inherit lib pkgs; };
   sandbox = import ./sandbox.nix { inherit lib pkgs; };
   # Official release ahead of nixpkgs; bump with pkgs/claude-code/update.sh.
   claudePackage = pkgs.claude-code.override {
@@ -35,6 +36,7 @@ let
   sharedConfig = [
     "CLAUDE.md"
     "RTK.md"
+    "agents"
     "commands"
     "output-styles"
     "skills"
@@ -53,7 +55,7 @@ let
     export CLAUDE_CONFIG_DIR=${lib.escapeShellArg workConfigDir}
     unset GH_TOKEN
     export GH_CONFIG_DIR=${lib.escapeShellArg ghWorkConfigDir}
-    exec ${sandbox.script}/bin/ai-sandbox ${
+    exec ${lib.optionalString sandbox.enable "${sandbox.script}/bin/ai-sandbox ${
       lib.escapeShellArgs (
         lib.concatMap (p: [
           "-w"
@@ -64,143 +66,17 @@ let
           p
         ]) (map (n: "${configDir}/${n}") sharedConfig ++ sandboxRo)
       )
-    } -- ${claudePackage}/bin/claude "$@"
+    } -- "}${claudePackage}/bin/claude "$@"
   '';
-  # Picked from github:emilkowalski/skills; animate-expo, ask-sonner and
-  # write-swift are skipped (no Expo, Sonner or Swift in use), and ask-emil
-  # routes to them.
-  pickedEmilSkills = [
-    "animate"
-    "animation-performance"
-    "animation-vocabulary"
-    "apple-design"
-    "break-ui"
-    "choreograph"
-    "emil-design-eng"
-    "find-animation-opportunities"
-    "gestures"
-    "improve-animations"
-    "learn-taste"
-    "mobile-native"
-    "pick-ui-library"
-    "prototype"
-    "remove-animations"
-    "review-animations"
-  ];
-  # Dropped from the vercel collection: targets React Native.
-  excludedSkills = [
-    "react-native-skills"
-  ];
-  # Reachable as /<name> but never auto-loaded: triggers that overlap
-  # impeccable, animate or humanizer; deliberate audits, reviews and
-  # interviews; and the biggest descriptions.
-  # The GSAP and three.js packs join this list in the build script.
-  invokeOnlySkills = [
-    "animation-vocabulary"
-    "break-ui"
-    "build-threejs-scroll-worlds"
-    "bunshin"
-    "cast"
-    "choreograph"
-    "craftwork-design"
-    "design-dna"
-    "diagram-design"
-    "find-animation-opportunities"
-    "gestures"
-    "grill-me"
-    "hallmark"
-    "improve-animations"
-    "motion-design"
-    "paint"
-    "ponytail-audit"
-    "ponytail-debt"
-    "refactoring-ui"
-    "remove-animations"
-    "shader-dev"
-    "stop-slop"
-    "taste-skill"
-    "transitions-dev"
-    "ui-ux-pro-max"
-    "vercel-optimize"
-    "web-design-guidelines"
-    "writing-guidelines"
-  ];
-  # Claude Code only discovers skills/<name>/SKILL.md, so flatten the
-  # nested upstream collections Pi loads as skills/{taste,vercel}/<name>.
-  skills = pkgs.runCommandLocal "claude-code-shared-skills" { } ''
-    mkdir -p $out
-    ln -s ${src.playwrightCliSource}/skills/playwright-cli $out/playwright-cli
-    ln -s ${src.graphifySkills}/claude $out/graphify
-    ln -s ${./claude/skills/model-routing} $out/model-routing
-    ln -s ${src.securityAuditSkill}/skills/security-audit $out/security-audit
-    ln -s ${src.seoSource}/skills/seo $out/seo
-    ln -s ${src.createReadmeSkill} $out/create-readme
-    ln -s ${src.onetakeSkill} $out/onetake
-    ln -s ${src.stopSlopSkill} $out/stop-slop
-    ln -s ${src.humanizerSkill} $out/humanizer
-    ln -s ${src.impeccableSkill} $out/impeccable
-    ln -s ${src.transitionsDevSource}/skills/transitions-dev $out/transitions-dev
-    ln -s ${src.uiUxProMaxSkill} $out/ui-ux-pro-max
-    ln -s ${src.craftworkSkill} $out/craftwork-design
-    ln -s ${src.wondelaiSkills}/refactoring-ui $out/refactoring-ui
-    ln -s ${src.diagramDesignSkill} $out/diagram-design
-    ln -s ${src.frontendSlidesSkill} $out/frontend-slides
-    ln -s ${./claude/skills/high-end-frontend} $out/high-end-frontend
-    for d in ${src.tasteSkills}/skills/*/ ${src.vercelAgentSkills}/skills/*/; do
-      ln -s "$d" "$out/$(basename "$d")"
-    done
-    for d in ${src.ponytailSkills}/*/; do
-      ln -s "$d" "$out/$(basename "$d")"
-    done
-    for s in ${lib.escapeShellArgs src.localSkills}; do
-      ln -s ${./pi/skills}/"$s" "$out/$s"
-    done
-    for s in ${lib.escapeShellArgs pickedEmilSkills}; do
-      ln -s ${src.emilSkills}/skills/"$s" "$out/$s"
-    done
-    for s in ${lib.escapeShellArgs excludedSkills}; do
-      rm "$out/$s" || { echo "excluded skill $s not found upstream" >&2; exit 1; }
-    done
-
-    # UI/motion packs, reached through high-end-frontend. Genjutsu's
-    # entry skills find _jutsu/ as their sibling.
-    invoke_only=(${lib.escapeShellArgs invokeOnlySkills})
-    for d in ${src.gsapSkills}/skills/*/ ${src.threejsSkills}/skills/*/; do
-      s=$(basename "$d")
-      # Teaches removed WebGPU post-processing APIs and pre-OutputPass
-      # color handling.
-      [ "$s" = threejs-postprocessing ] && continue
-      ln -s "$d" "$out/$s"
-      invoke_only+=("$s")
-    done
-    ln -s ${src.motionDesignSource}/skills/motion-design $out/motion-design
-    ln -s ${src.designDnaSkill} $out/design-dna
-    ln -s ${src.hallmarkSkill} $out/hallmark
-    ln -s ${src.minimaxSkills}/skills/shader-dev $out/shader-dev
-    ln -s ${src.mengtoSkills}/agent-skills/web-design/build-threejs-scroll-worlds $out/build-threejs-scroll-worlds
-    for s in bunshin cast paint _jutsu; do
-      ln -s ${src.genjutsuSource}/skills/$s $out/$s
-    done
-
-    for s in "''${invoke_only[@]}"; do
-      skill=$(readlink -f "$out/$s")
-      rm "$out/$s"
-      cp -r "$skill" "$out/$s"
-      chmod -R u+w "$out/$s"
-      if [ "$(head -1 "$out/$s/SKILL.md")" != "---" ]; then
-        echo "$s: SKILL.md has no frontmatter to patch" >&2
-        exit 1
-      fi
-      # Upstream may already set it; a second key breaks the YAML.
-      grep -q '^disable-model-invocation:' "$out/$s/SKILL.md" \
-        || sed -i '1a disable-model-invocation: true' "$out/$s/SKILL.md"
-    done
-    # Genjutsu pre-approves Bash/Edit/Write (bunshin adds Agent and
-    # Workflow) for its whole run; drop that so its runs prompt as usual.
-    for s in bunshin cast paint; do
-      sed -i '/^allowed-tools:/d' "$out/$s/SKILL.md"
-    done
-  '';
+  skills = src.mkSkills {
+    name = "claude-code-shared-skills";
+    skillsHome = "~/.claude/skills";
+    graphifyAgent = "claude";
+    includeCodeReview = false;
+    includeTypesafe = false; # loaded via plugins.typesafe
+    includeRea = false; # loaded via plugins.rea
+    extraSkills.model-routing = ./claude/skills/model-routing;
+  };
   # Codex delegation/review plugin. State lives in CLAUDE_PLUGIN_DATA or
   # $TMPDIR, so a read-only store copy works.
   codexPluginCc = inputs.codex-plugin-cc;
@@ -323,6 +199,7 @@ in
       env.CLAUDE_CONFIG_DIR = config.programs.claude-code.configDir;
     };
     inherit skills;
+    agents = agents.claude;
     plugins.codex = "${codexPluginCc}/plugins/codex";
     # TypeSafe (Jev) skill as upstream's typesafe@typesafe-ai plugin:
     # /typesafe:typesafe-ai.
@@ -391,7 +268,7 @@ in
       - Do not commit, push, force-reset, delete data, or run destructive commands unless explicitly asked.
       - If task touches secrets, credentials, auth, or prod config: pause and ask.
       - For Nix/NixOS: prefer `nix flake check`, `nix build`, `nixos-rebuild dry-run` before switch.
-      - Sessions run inside a bubblewrap sandbox (`ai-sandbox`): only the project (git top-level), `/tmp` and `~/.claude` are writable, and `$HOME` is a private scratch home without SSH, GPG or npm credentials. The gh login is available as `GH_TOKEN`, so `gh` and git over HTTPS to GitHub work; docker is reachable only in sessions launched with `AI_SANDBOX_DOCKER=1`. Failed writes or missing credentials elsewhere are by design: report them instead of working around them.
+      ${lib.optionalString sandbox.enable "- Sessions run inside a bubblewrap sandbox (`ai-sandbox`): only the project (git top-level), `/tmp` and `~/.claude` are writable, and `$HOME` is a private scratch home without SSH, GPG or npm credentials. The gh login is available as `GH_TOKEN`, so `gh` and git over HTTPS to GitHub work; docker is reachable only in sessions launched with `AI_SANDBOX_DOCKER=1`. Failed writes or missing credentials elsewhere are by design: report them instead of working around them."}
 
       @RTK.md
     '';

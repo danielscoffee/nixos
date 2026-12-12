@@ -14,6 +14,10 @@
 # bypasses the sandbox altogether.
 { lib, pkgs }:
 let
+  # Off for now: the agent launchers (`wrap`, claude-work) run their
+  # program directly. `ai-sandbox -- CMD` still confines CMD.
+  enable = false;
+
   script = pkgs.writeShellApplication {
     name = "ai-sandbox";
     runtimeInputs = with pkgs; [
@@ -198,10 +202,10 @@ let
   };
 in
 {
-  inherit script;
+  inherit enable script;
 
   # Replace the main program of `package` with one that runs inside the
-  # sandbox. rw and ro list paths (relative to $HOME, or absolute) to
+  # sandbox (directly when `enable` is false). rw and ro list paths (relative to $HOME, or absolute) to
   # expose; env gives variable defaults the launcher exports first, as
   # shell text, so "$HOME/x" expands at run time. defaultArgs go before
   # caller-supplied arguments.
@@ -240,7 +244,7 @@ in
         rm "$out/bin/${exe}"
         cat > "$out/bin/${exe}" <<'EOF'
         #!${pkgs.runtimeShell}
-        ${exports}exec ${script}/bin/ai-sandbox ${flags} -- ${
+        ${exports}exec ${lib.optionalString enable "${script}/bin/ai-sandbox ${flags} -- "}${
           lib.escapeShellArgs ([ "${package}/bin/${exe}" ] ++ defaultArgs)
         } "$@"
         EOF

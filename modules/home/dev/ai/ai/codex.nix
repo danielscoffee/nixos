@@ -6,61 +6,54 @@
 }:
 let
   src = import ./skill-sources.nix { inherit pkgs inputs; };
+  agents = import ./agents.nix { inherit lib pkgs; };
   sandbox = import ./sandbox.nix { inherit lib pkgs; };
-  # The engineering half of Claude Code's skills: shared local skills,
-  # Graphify, Ponytail and security-audit (no frontend/design picks),
-  # plus onetake and TypeSafe (Jev).
-  skills = pkgs.runCommandLocal "codex-shared-skills" { } ''
-    mkdir -p $out
-    ln -s ${src.graphifySkills}/codex $out/graphify
-    ln -s ${src.securityAuditSkill}/skills/security-audit $out/security-audit
-    ln -s ${src.onetakeSkill} $out/onetake
-    ln -s ${src.typesafeAiSkills}/skills/typesafe-ai $out/typesafe-ai
-    for d in ${src.ponytailSkills}/*/; do
-      ln -s "$d" "$out/$(basename "$d")"
-    done
-    for s in ${lib.escapeShellArgs src.localSkills}; do
-      ln -s ${./pi/skills}/"$s" "$out/$s"
-    done
-  '';
+  skills = src.mkSkills {
+    name = "codex-shared-skills";
+    skillsHome = "~/.codex/skills";
+    graphifyAgent = "codex";
+    includeRea = false; # loaded via plugins = [ rea.plugin ]
+  };
 in
 {
-  home.file.".codex/RTK.md" = {
-    force = true;
-    text = ''
-      # RTK - Rust Token Killer (Codex CLI)
+  home.file = agents.codex.files // {
+    ".codex/RTK.md" = {
+      force = true;
+      text = ''
+        # RTK - Rust Token Killer (Codex CLI)
 
-      **Usage**: Token-optimized CLI proxy for shell commands.
+        **Usage**: Token-optimized CLI proxy for shell commands.
 
-      ## Rule
+        ## Rule
 
-      Always prefix shell commands with `rtk`.
+        Always prefix shell commands with `rtk`.
 
-      Examples:
+        Examples:
 
-      ```bash
-      rtk git status
-      rtk cargo test
-      rtk npm run build
-      rtk pytest -q
-      ```
+        ```bash
+        rtk git status
+        rtk cargo test
+        rtk npm run build
+        rtk pytest -q
+        ```
 
-      ## Meta Commands
+        ## Meta Commands
 
-      ```bash
-      rtk gain            # Token savings analytics
-      rtk gain --history  # Recent command savings history
-      rtk proxy <cmd>     # Run raw command without filtering
-      ```
+        ```bash
+        rtk gain            # Token savings analytics
+        rtk gain --history  # Recent command savings history
+        rtk proxy <cmd>     # Run raw command without filtering
+        ```
 
-      ## Verification
+        ## Verification
 
-      ```bash
-      rtk --version
-      rtk gain
-      which rtk
-      ```
-    '';
+        ```bash
+        rtk --version
+        rtk gain
+        which rtk
+        ```
+      '';
+    };
   };
 
   programs.codex = {
@@ -72,6 +65,10 @@ in
       rw = [
         ".codex"
         ".local/share/rtk"
+      ];
+      ro = [
+        ".playwright"
+        ".local/share/awesome-design-md"
       ];
     };
     mutableSettings = true;
@@ -92,6 +89,8 @@ in
         "inherit" = "core";
         ignore_default_excludes = false;
       };
+
+      agents = agents.codex.settings;
     };
 
     context = ''
@@ -107,7 +106,7 @@ in
       - Do not commit, push, force-reset, delete data, or run destructive commands unless explicitly asked.
       - If task touches secrets, credentials, auth, or prod config: pause and ask.
       - For Nix/NixOS: prefer `nix flake check`, `nix build`, `nixos-rebuild dry-run` before switch.
-      - Sessions run inside a bubblewrap sandbox (`ai-sandbox`): only the project (git top-level), `/tmp` and `~/.codex` are writable, and `$HOME` is a private scratch home without SSH, GPG or npm credentials. The gh login is available as `GH_TOKEN`, so `gh` and git over HTTPS to GitHub work; docker is reachable only in sessions launched with `AI_SANDBOX_DOCKER=1`. Failed writes or missing credentials elsewhere are by design: report them instead of working around them.
+      ${lib.optionalString sandbox.enable "- Sessions run inside a bubblewrap sandbox (`ai-sandbox`): only the project (git top-level), `/tmp` and `~/.codex` are writable, and `$HOME` is a private scratch home without SSH, GPG or npm credentials. The gh login is available as `GH_TOKEN`, so `gh` and git over HTTPS to GitHub work; docker is reachable only in sessions launched with `AI_SANDBOX_DOCKER=1`. Failed writes or missing credentials elsewhere are by design: report them instead of working around them."}
 
       @/home/daniel/.codex/RTK.md
     '';

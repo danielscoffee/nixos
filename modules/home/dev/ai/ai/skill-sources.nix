@@ -1,24 +1,84 @@
-# Third-party agent skills shared by Pi, Claude Code and Codex. Most are
-# `flake = false` inputs in flake.nix; impeccable, create-readme and
-# craftwork-design are pinned here by hand.
+# Third-party agent skills shared across Claude Code, Codex, Pi, Antigravity
+# and Muse Code. Most are `flake = false` inputs in flake.nix; impeccable,
+# create-readme and craftwork-design are pinned here by hand.
 { pkgs, inputs }:
 let
+  inherit (pkgs) lib;
   # nixpkgs' graphify re-execs `sys.executable -m graphify`, which fails from
   # the bare-interpreter wrapper; the env wrapper points sys.executable here.
   graphifyPython = pkgs.python3.withPackages (ps: [ (ps.toPythonModule pkgs.graphify) ]);
 in
-{
-  # Local skills in ./pi/skills that Claude Code and Codex share with Pi:
-  # vendored (and partly patched) copies of github:mattpocock/skills, plus
-  # nix-managed-debugging. code-review stays Pi-only: it collides with Claude
-  # Code's built-in /code-review.
+rec {
+  # Local skills in ./pi/skills shared across harnesses. code-review is added
+  # conditionally via mkSkills (skipped on Claude Code, where /code-review is
+  # built in).
   localSkills = [
+    "autonomous-atomic"
     "domain-modeling"
     "grill-me"
     "nix-managed-debugging"
     "teach"
     "wizard"
     "writing-for-agents"
+  ];
+  # Picked from github:emilkowalski/skills; animate-expo, ask-sonner and
+  # write-swift are skipped (no Expo, Sonner or Swift in use), and ask-emil
+  # routes to them.
+  pickedEmilSkills = [
+    "animate"
+    "animation-performance"
+    "animation-vocabulary"
+    "apple-design"
+    "break-ui"
+    "choreograph"
+    "emil-design-eng"
+    "find-animation-opportunities"
+    "gestures"
+    "improve-animations"
+    "learn-taste"
+    "mobile-native"
+    "pick-ui-library"
+    "prototype"
+    "remove-animations"
+    "review-animations"
+  ];
+  # Dropped from the vercel collection: targets React Native.
+  excludedSkills = [
+    "react-native-skills"
+  ];
+  # Reachable as /<name> (or $skill / /skill:<name>) but never auto-loaded:
+  # triggers that overlap impeccable, animate or humanizer; deliberate audits,
+  # reviews and interviews; and the biggest descriptions.
+  # The GSAP and three.js packs join this list in mkSkills.
+  invokeOnlySkills = [
+    "animation-vocabulary"
+    "break-ui"
+    "build-threejs-scroll-worlds"
+    "bunshin"
+    "cast"
+    "choreograph"
+    "craftwork-design"
+    "design-dna"
+    "diagram-design"
+    "find-animation-opportunities"
+    "gestures"
+    "grill-me"
+    "hallmark"
+    "improve-animations"
+    "motion-design"
+    "paint"
+    "ponytail-audit"
+    "ponytail-debt"
+    "refactoring-ui"
+    "remove-animations"
+    "shader-dev"
+    "stop-slop"
+    "taste-skill"
+    "transitions-dev"
+    "ui-ux-pro-max"
+    "vercel-optimize"
+    "web-design-guidelines"
+    "writing-guidelines"
   ];
   graphifyCli = pkgs.runCommandLocal "graphify-cli-${pkgs.graphify.version}" { } ''
     mkdir -p $out/bin
@@ -27,6 +87,34 @@ in
   tasteSkills = inputs.taste-skill;
   vercelAgentSkills = inputs.vercel-agent-skills;
   playwrightCliSource = inputs.playwright-cli;
+  # Deps come from package-lock.json's integrity hashes (no npmDepsHash), so
+  # `make update` can move the source on its own.
+  playwrightCli = pkgs.buildNpmPackage {
+    pname = "playwright-cli";
+    inherit (lib.importJSON "${playwrightCliSource}/package.json") version;
+
+    src = playwrightCliSource;
+    npmDeps = pkgs.importNpmLock { npmRoot = "${playwrightCliSource}"; };
+    inherit (pkgs.importNpmLock) npmConfigHook;
+    npmRebuildFlags = [ "--ignore-scripts" ];
+    dontNpmBuild = true;
+
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postInstall = ''
+      wrapProgram "$out/bin/playwright-cli" --set NO_UPDATE_NOTIFIER 1
+    '';
+
+    doInstallCheck = true;
+    nativeInstallCheckInputs = [ pkgs.versionCheckHook ];
+    versionCheckProgram = "${placeholder "out"}/bin/playwright-cli";
+
+    meta = {
+      description = "Token-efficient Playwright CLI for coding agents";
+      homepage = "https://github.com/microsoft/playwright-cli";
+      license = lib.licenses.asl20;
+      mainProgram = "playwright-cli";
+    };
+  };
   emilSkills = inputs.emil-skills;
   securityAuditSkill = inputs.security-audit-skill;
   # Ponytail's skills without its always-on hooks (Pi loads the full npm
@@ -246,8 +334,8 @@ in
   # Moved out of anthropics/claude-code; ships SKILL.md + LICENSE.txt.
   frontendDesignSkill = "${inputs.anthropic-skills}/skills/frontend-design";
   # Graphify's per-agent skill bundles (SKILL.md + references/), laid out as
-  # <agent>/ for claude, codex and pi. Upstream's interpreter probe can't see
-  # through the Nix bash wrapper and falls back to `pip`/`uv tool install`,
+  # <agent>/ for agents, claude, codex and pi. Upstream's interpreter probe can't
+  # see through the Nix bash wrapper and falls back to `pip`/`uv tool install`,
   # so pin it to graphifyPython. No .graphify_version stamp: without it the
   # CLI never rewrites these copies.
   graphifySkills =
@@ -255,7 +343,7 @@ in
       share = "${pkgs.graphify}/${pkgs.python3.sitePackages}/graphify";
     in
     pkgs.runCommandLocal "graphify-skills-${pkgs.graphify.version}" { } ''
-      for agent in claude codex pi; do
+      for agent in agents claude codex pi; do
         case $agent in
           claude) skill=skill.md ;;
           *) skill=skill-$agent.md ;;
@@ -265,6 +353,168 @@ in
         substituteInPlace $out/$agent/SKILL.md \
           --replace-fail 'PYTHON=""' 'PYTHON="${graphifyPython.interpreter}"' \
           --replace-fail 'PYTHON="python3"' 'PYTHON="${graphifyPython.interpreter}"'
+      done
+    '';
+
+  # Assemble the full curated skill directory for a given harness.
+  # Normalizes mismatched frontmatter names, applies invoke-only flags for both
+  # SKILL.md (disable-model-invocation) and Codex/Muse (agents/openai.yaml),
+  # and rewrites hardcoded ~/.claude/skills paths to `skillsHome`.
+  mkSkills =
+    {
+      name,
+      skillsHome,
+      graphifyAgent ? "agents",
+      includeCodeReview ? true,
+      includeTypesafe ? true,
+      includeRea ? false,
+      extraSkills ? { },
+    }:
+    let
+      reaPlugin = (pkgs.callPackage ../../../../../pkgs/rea/package.nix { }).plugin;
+      raw = pkgs.runCommandLocal "${name}-raw" { } ''
+        mkdir -p $out
+        ln -s ${playwrightCliSource}/skills/playwright-cli $out/playwright-cli
+        ln -s ${graphifySkills}/${graphifyAgent} $out/graphify
+        ln -s ${securityAuditSkill}/skills/security-audit $out/security-audit
+        ln -s ${seoSource}/skills/seo $out/seo
+        ln -s ${createReadmeSkill} $out/create-readme
+        ln -s ${onetakeSkill} $out/onetake
+        ln -s ${stopSlopSkill} $out/stop-slop
+        ln -s ${humanizerSkill} $out/humanizer
+        ln -s ${impeccableSkill} $out/impeccable
+        ln -s ${transitionsDevSource}/skills/transitions-dev $out/transitions-dev
+        ln -s ${uiUxProMaxSkill} $out/ui-ux-pro-max
+        ln -s ${craftworkSkill} $out/craftwork-design
+        ln -s ${wondelaiSkills}/refactoring-ui $out/refactoring-ui
+        ln -s ${diagramDesignSkill} $out/diagram-design
+        ln -s ${frontendSlidesSkill} $out/frontend-slides
+        ln -s ${./claude/skills/high-end-frontend} $out/high-end-frontend
+        ${lib.optionalString includeCodeReview ''
+          ln -s ${./pi/skills/code-review} $out/code-review
+        ''}
+        ${lib.optionalString includeTypesafe ''
+          ln -s ${typesafeAiSkills}/skills/typesafe-ai $out/typesafe-ai
+        ''}
+        ${lib.optionalString includeRea ''
+          ln -s ${reaPlugin}/skills/reverse-engineer-anything $out/reverse-engineer-anything
+        ''}
+        ${lib.concatStringsSep "\n" (
+          lib.mapAttrsToList (
+            skillName: path: "ln -s ${path} $out/${lib.escapeShellArg skillName}"
+          ) extraSkills
+        )}
+        for d in ${tasteSkills}/skills/*/ ${vercelAgentSkills}/skills/*/; do
+          ln -s "$d" "$out/$(basename "$d")"
+        done
+        for d in ${ponytailSkills}/*/; do
+          ln -s "$d" "$out/$(basename "$d")"
+        done
+        for s in ${lib.escapeShellArgs localSkills}; do
+          ln -s ${./pi/skills}/"$s" "$out/$s"
+        done
+        for s in ${lib.escapeShellArgs pickedEmilSkills}; do
+          ln -s ${emilSkills}/skills/"$s" "$out/$s"
+        done
+        for s in ${lib.escapeShellArgs excludedSkills}; do
+          rm "$out/$s" || { echo "excluded skill $s not found upstream" >&2; exit 1; }
+        done
+
+        # UI/motion packs, reached through high-end-frontend. Genjutsu's
+        # entry skills find _jutsu/ as their sibling.
+        invoke_only=(${lib.escapeShellArgs invokeOnlySkills})
+        for d in ${gsapSkills}/skills/*/ ${threejsSkills}/skills/*/; do
+          s=$(basename "$d")
+          # Teaches removed WebGPU post-processing APIs and pre-OutputPass
+          # color handling.
+          [ "$s" = threejs-postprocessing ] && continue
+          ln -s "$d" "$out/$s"
+          invoke_only+=("$s")
+        done
+        ln -s ${motionDesignSource}/skills/motion-design $out/motion-design
+        ln -s ${designDnaSkill} $out/design-dna
+        ln -s ${hallmarkSkill} $out/hallmark
+        ln -s ${minimaxSkills}/skills/shader-dev $out/shader-dev
+        ln -s ${mengtoSkills}/agent-skills/web-design/build-threejs-scroll-worlds $out/build-threejs-scroll-worlds
+        for s in bunshin cast paint _jutsu; do
+          ln -s ${genjutsuSource}/skills/$s $out/$s
+        done
+
+        # Materialize high-end-frontend and impeccable so SKILL.md is always a
+        # regular file and rewrite ~/.claude/skills references for this harness.
+        for s in high-end-frontend impeccable; do
+          skill=$(readlink -f "$out/$s")
+          rm "$out/$s"
+          cp -rL "$skill" "$out/$s"
+          chmod -R u+w "$out/$s"
+          ${lib.optionalString (skillsHome != "~/.claude/skills") ''
+            find "$out/$s" -name '*.md' -exec sed -i -E ${lib.escapeShellArg "s|(~/)?\\.claude/skills|${skillsHome}|g"} {} +
+          ''}
+        done
+
+        for s in "''${invoke_only[@]}"; do
+          skill=$(readlink -f "$out/$s")
+          rm "$out/$s"
+          cp -rL "$skill" "$out/$s"
+          chmod -R u+w "$out/$s"
+          if [ "$(head -1 "$out/$s/SKILL.md" | tr -d '\r')" != "---" ]; then
+            echo "$s: SKILL.md has no frontmatter to patch" >&2
+            exit 1
+          fi
+          # Upstream may already set it; a second key breaks the YAML.
+          grep -q '^disable-model-invocation:' "$out/$s/SKILL.md" \
+            || sed -i '1a disable-model-invocation: true' "$out/$s/SKILL.md"
+
+          # Keep Codex/Muse invoke-only policy in agents/openai.yaml without
+          # clobbering existing interface metadata.
+          mkdir -p "$out/$s/agents"
+          if [ -f "$out/$s/agents/openai.yaml" ]; then
+            if grep -q 'allow_implicit_invocation:' "$out/$s/agents/openai.yaml"; then
+              sed -i 's/allow_implicit_invocation:[[:space:]]*true/allow_implicit_invocation: false/' "$out/$s/agents/openai.yaml"
+            else
+              printf '\npolicy:\n  allow_implicit_invocation: false\n' >> "$out/$s/agents/openai.yaml"
+            fi
+          else
+            printf 'policy:\n  allow_implicit_invocation: false\n' > "$out/$s/agents/openai.yaml"
+          fi
+        done
+
+        # Genjutsu pre-approves Bash/Edit/Write (bunshin adds Agent and
+        # Workflow) for its whole run; drop that so its runs prompt as usual.
+        for s in bunshin cast paint; do
+          sed -i '/^allowed-tools:/d' "$out/$s/SKILL.md"
+        done
+
+        # Normalize mismatched frontmatter names to match the directory name so
+        # strict loaders (Antigravity) never drop skills silently.
+        for d in "$out"/*/; do
+          s=$(basename "$d")
+          [ -f "$d/SKILL.md" ] || continue
+          if [ "$(head -1 "$d/SKILL.md" | tr -d '\r')" != "---" ]; then
+            continue
+          fi
+          fm_name=$(awk 'NR==1{next} /^---[[:space:]]*$/{exit} /^name:/{sub(/^name:[[:space:]]*/, ""); sub(/[[:space:]]+$/, ""); gsub(/^["\x27]|["\x27]$/, ""); print; exit}' "$d/SKILL.md")
+          if [ "$fm_name" != "$s" ]; then
+            if [ -L "$out/$s" ]; then
+              skill=$(readlink -f "$out/$s")
+              rm "$out/$s"
+              cp -rL "$skill" "$out/$s"
+              chmod -R u+w "$out/$s"
+            fi
+            chmod u+w "$out/$s/SKILL.md"
+            if [ -n "$fm_name" ]; then
+              sed -i "0,/^name:/s|^name:.*|name: $s|" "$out/$s/SKILL.md"
+            else
+              sed -i "1a name: $s" "$out/$s/SKILL.md"
+            fi
+          fi
+        done
+      '';
+    in
+    pkgs.runCommandLocal name { } ''
+      mkdir -p $out
+      for d in ${raw}/*; do
+        ln -s "$d" "$out/$(basename "$d")"
       done
     '';
 }

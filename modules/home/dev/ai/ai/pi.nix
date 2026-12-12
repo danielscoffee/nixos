@@ -5,101 +5,28 @@
   ...
 }:
 let
-  inherit (import ./skill-sources.nix { inherit pkgs inputs; })
-    tasteSkills
-    vercelAgentSkills
-    playwrightCliSource
-    frontendDesignSkill
-    graphifySkills
-    securityAuditSkill
-    onetakeSkill
-    typesafeAiSkills
-    ;
+  src = import ./skill-sources.nix { inherit pkgs inputs; };
+  agents = import ./agents.nix { inherit lib pkgs; };
   sandbox = import ./sandbox.nix { inherit lib pkgs; };
-  awesomeDesignMd = inputs.awesome-design-md;
-  # Deps come from package-lock.json's integrity hashes (no npmDepsHash), so
-  # `make update` can move the source on its own.
-  playwrightCli = pkgs.buildNpmPackage (finalAttrs: {
-    pname = "playwright-cli";
-    inherit (lib.importJSON "${playwrightCliSource}/package.json") version;
-
-    src = playwrightCliSource;
-    npmDeps = pkgs.importNpmLock { npmRoot = "${playwrightCliSource}"; };
-    inherit (pkgs.importNpmLock) npmConfigHook;
-    npmRebuildFlags = [ "--ignore-scripts" ];
-    dontNpmBuild = true;
-
-    nativeBuildInputs = [ pkgs.makeWrapper ];
-    postInstall = ''
-      wrapProgram "$out/bin/playwright-cli" --set NO_UPDATE_NOTIFIER 1
-    '';
-
-    doInstallCheck = true;
-    nativeInstallCheckInputs = [ pkgs.versionCheckHook ];
-    versionCheckProgram = "${placeholder "out"}/bin/playwright-cli";
-
-    meta = {
-      description = "Token-efficient Playwright CLI for coding agents";
-      homepage = "https://github.com/microsoft/playwright-cli";
-      license = lib.licenses.asl20;
-      mainProgram = "playwright-cli";
-    };
-  });
+  rea = pkgs.callPackage ../../../../../pkgs/rea/package.nix { };
 in
 {
-  home.packages = [ playwrightCli ];
-
-  home.file.".pi/agent/skills/taste" = {
+  home.file.".pi/agent/skills" = {
     force = true;
     recursive = true;
-    source = "${tasteSkills}/skills";
+    source = src.mkSkills {
+      name = "pi-shared-skills";
+      skillsHome = "~/.pi/agent/skills";
+      graphifyAgent = "pi";
+      includeRea = true;
+    };
   };
-  home.file.".pi/agent/skills/vercel" = {
-    force = true;
-    recursive = true;
-    source = "${vercelAgentSkills}/skills";
-  };
-  home.file.".pi/agent/skills/playwright-cli" = {
-    force = true;
-    recursive = true;
-    source = "${playwrightCliSource}/skills/playwright-cli";
-  };
-  home.file.".pi/agent/skills/graphify" = {
-    force = true;
-    recursive = true;
-    source = "${graphifySkills}/pi";
-  };
-  home.file.".pi/agent/skills/security-audit" = {
-    force = true;
-    recursive = true;
-    source = "${securityAuditSkill}/skills/security-audit";
-  };
-  home.file.".pi/agent/skills/onetake" = {
-    force = true;
-    recursive = true;
-    source = onetakeSkill;
-  };
-  home.file.".pi/agent/skills/typesafe-ai" = {
-    force = true;
-    recursive = true;
-    source = "${typesafeAiSkills}/skills/typesafe-ai";
-  };
-  home.file.".pi/agent/skills/frontend-design" = {
-    force = true;
-    recursive = true;
-    source = frontendDesignSkill;
-  };
-  home.file.".local/share/awesome-design-md" = {
-    force = true;
-    recursive = true;
-    source = "${awesomeDesignMd}/design-md";
-  };
-  home.file.".playwright/cli.config.json" = {
+  home.file.".pi/agent/mcp.json" = {
     force = true;
     text = builtins.toJSON {
-      browser = {
-        browserName = "chromium";
-        launchOptions.executablePath = lib.getExe pkgs.chromium;
+      mcpServers.rea = {
+        command = lib.getExe rea;
+        args = [ "mcp" ];
       };
     };
   };
@@ -196,37 +123,10 @@ in
     force = true;
     source = ./pi/AGENTS.md;
   };
-  home.file.".pi/agent/agents/architect.md" = {
+  home.file.".pi/agent/agents" = {
     force = true;
-    source = ./pi/agents/architect.md;
-  };
-  home.file.".pi/agent/agents/asker.md" = {
-    force = true;
-    source = ./pi/agents/asker.md;
-  };
-  home.file.".pi/agent/agents/developer.md" = {
-    force = true;
-    source = ./pi/agents/developer.md;
-  };
-  home.file.".pi/agent/agents/devops-infra.md" = {
-    force = true;
-    source = ./pi/agents/devops-infra.md;
-  };
-  home.file.".pi/agent/agents/nixos-diagnostician.md" = {
-    force = true;
-    source = ./pi/agents/nixos-diagnostician.md;
-  };
-  home.file.".pi/agent/agents/qa.md" = {
-    force = true;
-    source = ./pi/agents/qa.md;
-  };
-  home.file.".pi/agent/agents/searcher.md" = {
-    force = true;
-    source = ./pi/agents/searcher.md;
-  };
-  home.file.".pi/agent/agents/security-auditor.md" = {
-    force = true;
-    source = ./pi/agents/security-auditor.md;
+    recursive = true;
+    source = agents.piDir;
   };
   home.file.".pi/agent/prompts/autonomous.md" = {
     force = true;
@@ -243,47 +143,6 @@ in
   home.file.".pi/agent/prompts/security-audit.md" = {
     force = true;
     source = ./pi/prompts/security-audit.md;
-  };
-  home.file.".pi/agent/skills/autonomous-atomic/SKILL.md" = {
-    force = true;
-    source = ./pi/skills/autonomous-atomic/SKILL.md;
-  };
-  home.file.".pi/agent/skills/grill-me/SKILL.md" = {
-    force = true;
-    source = ./pi/skills/grill-me/SKILL.md;
-  };
-  home.file.".pi/agent/skills/grill-me/LICENSE" = {
-    force = true;
-    source = ./pi/skills/grill-me/LICENSE;
-  };
-  home.file.".pi/agent/skills/code-review" = {
-    force = true;
-    recursive = true;
-    source = ./pi/skills/code-review;
-  };
-  home.file.".pi/agent/skills/domain-modeling" = {
-    force = true;
-    recursive = true;
-    source = ./pi/skills/domain-modeling;
-  };
-  home.file.".pi/agent/skills/nix-managed-debugging/SKILL.md" = {
-    force = true;
-    source = ./pi/skills/nix-managed-debugging/SKILL.md;
-  };
-  home.file.".pi/agent/skills/teach" = {
-    force = true;
-    recursive = true;
-    source = ./pi/skills/teach;
-  };
-  home.file.".pi/agent/skills/wizard" = {
-    force = true;
-    recursive = true;
-    source = ./pi/skills/wizard;
-  };
-  home.file.".pi/agent/skills/writing-for-agents" = {
-    force = true;
-    recursive = true;
-    source = ./pi/skills/writing-for-agents;
   };
 
   programs.pi-coding-agent = {
@@ -310,7 +169,7 @@ in
       typescript
       nodejs
       bun
-      playwrightCli
+      src.playwrightCli
       rtk
       git
       ripgrep
