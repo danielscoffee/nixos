@@ -16,8 +16,13 @@
       set -g set-clipboard on
 
       set-option -g status-position top
-      set -g status-bg black
-      set -g status-fg white
+      # Rosé Pine (matches dshell).
+      set -g status-style "bg=#191724,fg=#e0def4"
+      set -g window-status-current-style "bg=#ebbcba,fg=#191724"
+      set -g pane-border-style "fg=#26233a"
+      set -g pane-active-border-style "fg=#ebbcba"
+      set -g message-style "bg=#26233a,fg=#e0def4"
+      set -g mode-style "bg=#403d52,fg=#e0def4"
 
       unbind C-b
       setw -g mode-keys vi

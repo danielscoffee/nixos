@@ -8,16 +8,16 @@
           vscodevim.vim
           golang.go
           ziglang.vscode-zig
-          github.github-vscode-theme
+          mvllow.rose-pine
           yzhang.markdown-all-in-one
         ];
         userSettings = {
           "window.titleBarStyle" = "native";
           "editor.fontSize" = 18;
           "markdown.extension.preview.autoShowNavigationBar" = false;
-          "workbench.colorTheme" = "GitHub Dark Default";
-          "workbench.preferredDarkColorTheme" = "GitHub Dark Default";
-          "workbench.preferredHighContrastColorTheme" = "GitHub Dark Default";
+          "workbench.colorTheme" = "Rosé Pine";
+          "workbench.preferredDarkColorTheme" = "Rosé Pine";
+          "workbench.preferredHighContrastColorTheme" = "Rosé Pine";
           "workbench.sideBar.location" = "right";
           "window.menuBarVisibility" = "hidden";
           "workbench.activityBar.location" = "hidden";

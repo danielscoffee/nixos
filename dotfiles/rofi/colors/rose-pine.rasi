@@ -1,0 +1,15 @@
+/**
+ *
+ * Rosé Pine (main) — https://rosepinetheme.com/palette
+ * Matches dshell (dotfiles/quickshell/dshell/Theme.qml).
+ *
+ **/
+
+* {
+    background:     #191724FF;
+    background-alt: #26233AFF;
+    foreground:     #E0DEF4FF;
+    selected:       #EBBCBAFF;
+    active:         #9CCFD8FF;
+    urgent:         #EB6F92FF;
+}

@@ -1,20 +1,22 @@
 [global]
     width = 400
-    offset = 5x5
-    
+    # Below dshell's floating bar: gap 10 + bar 30 + gap 10.
+    offset = 10x50
+
     progress_bar_min_width = 380
     progress_bar_max_width = 380
-    progress_bar_corner_radius = 2
+    progress_bar_corner_radius = 4
 
     padding = 10
     horizontal_padding = 10
     frame_width = 1
-    gap_size = 3
-    font = "Monospace 14"
+    gap_size = 8
+    font = "FiraCode Nerd Font 12"
 
-    icon_theme = "rose-pine-icons"
+    icon_theme = "rose-pine"
     enable_recursive_icon_lookup = true
-    corner_radius = 2
+    # Matches picom corner-radius / dshell.
+    corner_radius = 12
 
     background = "#26233a"
     foreground = "#e0def4"
