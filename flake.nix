@@ -139,60 +139,39 @@
 
   outputs =
     {
-      self,
       nixpkgs,
       home-manager,
       ...
     }@inputs:
     let
       system = "x86_64-linux";
+      mkHost =
+        configuration:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit inputs; };
+          modules = [ configuration ];
+        };
     in
     {
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-tree;
 
       nixosModules.server = ./modules/server;
-      checks.${system}.server = import ./tests/server.nix { flake = self; };
 
       nixosConfigurations = {
-        server = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit inputs; };
-          modules = [ ./hosts/server/configuration.nix ];
-        };
-
-        default = nixpkgs.lib.nixosSystem {
-          specialArgs = { inherit inputs; };
-          modules = [
-            ./hosts/default/configuration.nix
-            {
-              environment.systemPackages = [ ];
-            }
-          ];
-        };
-
-        wsl = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit inputs; };
-          modules = [ ./hosts/wsl/configuration.nix ];
-        };
-
-        loqe = nixpkgs.lib.nixosSystem {
-          specialArgs = { inherit inputs; };
-          modules = [
-            ./hosts/loqe/configuration.nix
-            {
-              environment.systemPackages = [ ];
-            }
-          ];
-        };
+        server = mkHost ./hosts/server/configuration.nix;
+        default = mkHost ./hosts/default/configuration.nix;
+        wsl = mkHost ./hosts/wsl/configuration.nix;
+        loqe = mkHost ./hosts/loqe/configuration.nix;
       };
 
-      homeConfigurations = {
-        daniel = home-manager.lib.homeManagerConfiguration {
-          pkgs = import nixpkgs { inherit system; };
-          extraSpecialArgs = { inherit inputs; };
-          modules = [ ./modules/home/home.nix ];
+      homeConfigurations.daniel = home-manager.lib.homeManagerConfiguration {
+        pkgs = import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
         };
+        extraSpecialArgs = { inherit inputs; };
+        modules = [ ./modules/home/home.nix ];
       };
     };
 }

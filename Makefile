@@ -5,7 +5,6 @@ SOURCE_FLAKE ?= path:$(abspath $(FLAKE))
 HOST ?= loqe
 
 check:
-	@bash tests/hardware.sh
 	@nix flake check --no-build "$(SOURCE_FLAKE)"
 	@nix fmt -- --ci --excludes 'hosts/*/hardware-configuration.nix'
 

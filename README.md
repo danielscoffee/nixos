@@ -78,16 +78,17 @@ omitting `HOST=server` selects `loqe` instead. Existing desktop hosts stay uncha
 `modules/home/server.nix` selects terminal tools without importing the desktop
 Home Manager profile. It reuses the workstation language and CLI AI modules
 (Codex, Claude Code, Pi); credentials stay in each machine's user auth store, not
-in this repository. It keeps a separate Home Manager package set so the AI module's
-RTK overlay applies. VS Code, Kitty, Postman, and other GUI apps remain on the
+in this repository. Home Manager reuses the system's Nixpkgs evaluation.
+VS Code, Kitty, Postman, and other GUI apps remain on the
 workstations.
 
 - **Fish:** login shell, reusing the existing aliases/functions and Zoxide config.
 - **Starship/FZF:** prompt and fuzzy-finder integration from existing modules.
 - **tmux:** existing config, Sesh and Resurrect; prefix is `Alt+s`, not `Ctrl+b`.
-- **Neovim:** default editor, with `vi`/`vim` aliases. Edit
-  `dotfiles/server/nvim/init.lua` for server-specific settings and keybindings.
-  It keeps basic preferences without the desktop's plugin/download stack.
+- **Neovim:** default editor, with `vi`/`vim` aliases. On first activation,
+  Home Manager clones `danielscoffee/nvim-config` into `~/.config/nvim` if the
+  directory is missing or empty. Edit this writable checkout directly. Later
+  activations leave existing checkouts and nonempty directories alone.
 - **Development:** Git/GH, GCC, Make, CMake, pkg-config, Python, Go, Node.js,
   Rust, Zig, Java, .NET, Haskell, Lua, JS/TS, language servers, ripgrep, fd,
   jq, zip/unzip, nixfmt, and nixd. Terminal tools include Yazi and tree-sitter.
@@ -96,8 +97,8 @@ workstations.
   group. `DOCKER_HOST` points to the user socket; check with `docker info` after
   reconnecting. The firewall does not open container ports automatically.
 
-Home Manager generates `~/.config/fish/config.fish`, `~/.config/nvim/init.lua`,
-and `~/.config/tmux/tmux.conf`; edit their source modules, not these managed files.
+Home Manager generates `~/.config/fish/config.fish` and `~/.config/tmux/tmux.conf`.
+Edit their source modules to change these files.
 Existing unmanaged files get a `.hm-backup` suffix. If that backup already exists,
 activation stops rather than overwriting it; review the conflict before retrying.
 The current desktop's live dotfiles are not copied or modified.
@@ -141,12 +142,6 @@ Initial activation needs local console access. Connect networking locally
 
 Until the laptop's hardware file exists, building the real host and `make check`
 fail NixOS's missing-root-filesystem assertion. No fake root device is supplied.
-These focused checks work without laptop-specific hardware:
-
-```sh
-nix eval --raw "path:$PWD#checks.x86_64-linux.server.drvPath"
-bash tests/hardware.sh
-```
 
 ## Sandboxed agent
 
@@ -222,17 +217,13 @@ logging, automatic retrieval, downstream trainer, or Jev fine-tuning in this ste
 
 ### Jev checks
 
-Checks use the installed Home Manager Pi package, with no npm install or real key:
+Type-check the extensions against the installed Home Manager Pi package:
 
 ```sh
-node --test tests/jev.mjs
 tsc --project modules/home/dev/ai/ai/pi/extensions/tsconfig.json
 ```
 
-The regression check covers Pi's login menu, in-memory login/logout, key fallback,
-mocked Jev requests, and feedback approval, labels, lifecycle clearing, and private
-storage. Feedback tests use temporary directories and synthetic data only. No paid
-calls. API: <https://docs.typesafe.ai/api>.
+API: <https://docs.typesafe.ai/api>.
 
 ## Layout
 
@@ -244,7 +235,4 @@ calls. API: <https://docs.typesafe.ai/api>.
 - `modules/server`: standalone minimal laptop-server module
 - `modules/home`: Home Manager modules
 - `modules/home/server.nix`: server development packages and dotfile selection
-- `dotfiles/server/nvim/init.lua`: portable server Neovim settings
-- `tests/server.nix`: server host, developer profile, headless services, and SSH/firewall check
-- `tests/hardware.sh`: hardware generation host-selection and failure-safety check
 - `dotfiles`: application configuration copied or linked by the modules

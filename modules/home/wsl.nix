@@ -24,8 +24,6 @@ in
   home.homeDirectory = "/home/daniel";
   home.stateVersion = "24.05";
 
-  nixpkgs.config.allowUnfree = true;
-
   programs.home-manager.enable = true;
 
   home.file.".local/share/nvim/site/parser/norg.so".source =

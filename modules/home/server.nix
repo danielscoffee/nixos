@@ -12,7 +12,6 @@
   ];
 
   home.stateVersion = "24.05";
-  nixpkgs.config.allowUnfree = true;
 
   programs.neovim = {
     enable = true;

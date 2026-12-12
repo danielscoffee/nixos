@@ -50,6 +50,7 @@
   programs.zsh.enable = true;
 
   home-manager = {
+    useGlobalPkgs = true;
     extraSpecialArgs = { inherit inputs; };
     backupFileExtension = "hm-backup";
     users.daniel = import ../../modules/home/wsl.nix;

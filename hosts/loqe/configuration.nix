@@ -61,6 +61,7 @@
 
   # Home-manager setup
   home-manager = {
+    useGlobalPkgs = true;
     # Packages go into the system closure, so old ones go with system
     # generations instead of piling up in ~/.local/state/nix/profiles.
     useUserPackages = true;

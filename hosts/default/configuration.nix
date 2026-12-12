@@ -45,6 +45,7 @@
 
   # Home-manager setup
   home-manager = {
+    useGlobalPkgs = true;
     extraSpecialArgs = { inherit inputs; };
     backupFileExtension = "hm-backup";
     users = {

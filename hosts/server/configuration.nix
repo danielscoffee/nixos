@@ -4,6 +4,10 @@
   pkgs,
   ...
 }:
+let
+  hardware = ./hardware-configuration.nix;
+  hasHardware = builtins.pathExists hardware;
+in
 {
   imports = [
     ../../modules/server
@@ -13,10 +17,15 @@
     ../../modules/nix-ld.nix
     inputs.home-manager.nixosModules.home-manager
   ]
-  ++ lib.optional (builtins.pathExists ./hardware-configuration.nix) ./hardware-configuration.nix;
+  ++ lib.optional hasHardware hardware;
 
-  # Generate hardware-configuration.nix on this laptop before building.
-  # No fallback filesystem or borrowed disk UUIDs.
+  assertions = [
+    {
+      assertion = hasHardware;
+      message = "Missing hosts/server/hardware-configuration.nix. Run `make hardware HOST=server` on the server laptop, then use `make build HOST=server`.";
+    }
+  ];
+
   networking.hostName = "server";
   # Allow LAN IPv4 SSH without opening port 22 globally. Adjust for a different LAN.
   networking.firewall.extraCommands = ''
@@ -47,7 +56,9 @@
     openssh.authorizedKeys.keyFiles = lib.optional (builtins.pathExists ./admin.pub) ./admin.pub;
   };
 
+  nixpkgs.config.allowUnfree = true;
   home-manager = {
+    useGlobalPkgs = true;
     useUserPackages = true;
     backupFileExtension = "hm-backup";
     extraSpecialArgs = { inherit inputs; };
