@@ -73,8 +73,22 @@ bindsym $mod+Return exec kitty
 # kill focused window
 bindsym $mod+Shift+q kill
 
-# start dmenu (a program launcher)
-bindsym $mod+d exec ~/.config/rofi/launchers/type-2/launcher.sh
+# App launcher: Ulauncher (Rosé Pine theme + extensions, see
+# modules/home/apps/apps/ulauncher.nix). Its own global hotkey is disabled
+# (it defaults to Ctrl+Space, which editors need); i3 owns $mod+d instead.
+exec --no-startup-id ulauncher --hide-window
+# Clipboard history for Ulauncher's clipboard extension (`c`).
+exec --no-startup-id clipster -d
+# Toggle over D-Bus. --print-reply makes dbus-send fail only when Ulauncher
+# isn't running (i3 was only reloaded, so `exec` above didn't run, or it
+# crashed); then start it, which shows the window. Not `ulauncher-toggle`: its
+# trailing `wmctrl -a` also fails after hiding, so `||` would reopen it.
+bindsym $mod+d exec --no-startup-id dbus-send --session --print-reply --dest=net.launchpad.ulauncher /net/launchpad/ulauncher net.launchpad.ulauncher.toggle_window >/dev/null 2>&1 || ulauncher
+for_window [class="^Ulauncher$"] floating enable
+# Alternatives: dshell's own launcher (dshell/launcher/Launcher.qml), or rofi.
+# bindsym $mod+d exec --no-startup-id quickshell ipc -c dshell call launcher toggle
+# bindsym $mod+d exec ~/.config/rofi/launchers/type-2/launcher.sh
+for_window [title="^dshell-launcher$"] floating enable, move position center
 # A more modern dmenu replacement is rofi:
 # bindcode $mod+40 exec "rofi -modi drun,run -show drun"
 # There also is i3-dmenu-desktop which only displays applications shipping a

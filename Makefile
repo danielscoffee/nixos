@@ -29,8 +29,12 @@ hardware:
 	mv "$$tmp" "hosts/$(HOST)/hardware-configuration.nix"
 	@echo "Regenerated hosts/$(HOST)/hardware-configuration.nix for THIS machine."
 
+# Nix asks GitHub's API for each input's latest commit; unauthenticated that's
+# 60 requests/hour per IP, which one update of ~30 inputs can exhaust. Use the
+# gh login's token for this command only (passed via NIX_CONFIG, never stored).
 update:
-	@nix flake update --flake "$(FLAKE)"
+	@token=$$(gh auth token 2>/dev/null || true); \
+	NIX_CONFIG="$${token:+access-tokens = github.com=$$token}" nix flake update --flake "$(FLAKE)"
 
 clean:
 	@nix-collect-garbage -d

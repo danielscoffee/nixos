@@ -25,6 +25,7 @@ in
     ./apps/claude-desktop.nix
     ./apps/quickshell.nix
     ./apps/picom.nix
+    ./apps/ulauncher.nix
   ];
 
   xdg.configFile."television" = {
