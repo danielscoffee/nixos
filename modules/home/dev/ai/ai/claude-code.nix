@@ -214,7 +214,7 @@ in
     };
 
     settings = {
-      model = "claude-opus-5-5";
+      model = "claude-opus-5-6";
       permissionMode = "acceptEdits";
       includeCoAuthoredBy = false;
       cleanupPeriodDays = 30;
