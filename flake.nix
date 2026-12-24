@@ -37,12 +37,20 @@
       url = "github:openai/codex-plugin-cc";
       flake = false;
     };
+    affectui = {
+      url = "github:flohoeller/affectui";
+      flake = false;
+    };
     design-dna = {
       url = "github:zanwei/design-dna";
       flake = false;
     };
     diagram-design = {
       url = "github:cathrynlavery/diagram-design";
+      flake = false;
+    };
+    dimensional-drawing = {
+      url = "github:enesozturk/dimensional-drawing";
       flake = false;
     };
     emil-skills = {
@@ -53,32 +61,20 @@
       url = "github:zarazhangrui/frontend-slides";
       flake = false;
     };
-    genjutsu = {
-      url = "github:AThevon/genjutsu";
-      flake = false;
-    };
     gsap-skills = {
       url = "github:greensock/gsap-skills";
-      flake = false;
-    };
-    hallmark = {
-      url = "github:nutlope/hallmark";
       flake = false;
     };
     humanizer = {
       url = "github:blader/humanizer";
       flake = false;
     };
-    mengto-skills = {
-      url = "github:MengTo/Skills";
+    logo-design-skill = {
+      url = "github:kaankiziltug/logo-design-skill";
       flake = false;
     };
-    minimax-skills = {
-      url = "github:MiniMax-AI/skills";
-      flake = false;
-    };
-    motion-design-skill = {
-      url = "github:LottieFiles/motion-design-skill";
+    make-interfaces-feel-better = {
+      url = "github:jakubkrehel/make-interfaces-feel-better";
       flake = false;
     };
     onetake = {
@@ -93,6 +89,10 @@
       url = "github:DietrichGebert/ponytail";
       flake = false;
     };
+    remotion-skills = {
+      url = "github:remotion-dev/skills";
+      flake = false;
+    };
     security-audit-skill = {
       url = "github:cloudflare/security-audit-skill";
       flake = false;
@@ -102,16 +102,12 @@
       url = "github:iannuttall/seo/v0.70.3";
       flake = false;
     };
-    stop-slop = {
-      url = "github:hardikpandya/stop-slop";
+    smintfy-skills = {
+      url = "github:Smintfy/skills";
       flake = false;
     };
     taste-skill = {
       url = "github:Leonxlnx/taste-skill";
-      flake = false;
-    };
-    threejs-skills = {
-      url = "github:CloudAI-X/threejs-skills";
       flake = false;
     };
     transitions-dev = {
@@ -122,16 +118,8 @@
       url = "github:typesafe-ai/skills";
       flake = false;
     };
-    ui-ux-pro-max-skill = {
-      url = "github:nextlevelbuilder/ui-ux-pro-max-skill";
-      flake = false;
-    };
     vercel-agent-skills = {
       url = "github:vercel-labs/agent-skills";
-      flake = false;
-    };
-    wondelai-skills = {
-      url = "github:wondelai/skills";
       flake = false;
     };
   };

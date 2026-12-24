@@ -13,12 +13,30 @@ rec {
   # conditionally via mkSkills (skipped on Claude Code, where /code-review is
   # built in).
   localSkills = [
+    "apply-2027-visual-trend"
     "autonomous-atomic"
+    "create-brand-direction"
+    "design-app-sidebar"
+    "design-hero-section"
+    "design-page-transition"
+    "design-site-navigation"
     "domain-modeling"
+    "find-design-references"
     "grill-me"
+    "make-ascii-art"
+    "make-micrographic"
     "nix-managed-debugging"
+    "pick-background-effect"
+    "pick-color-palette"
+    "pick-icon-set"
+    "pick-motion-library"
+    "pick-typefaces"
+    "pick-ui-components"
+    "plan-first-1000-users"
+    "study-engineering-case"
     "teach"
     "wizard"
+    "write-honest-sales-copy"
     "writing-for-agents"
   ];
   # Picked from github:emilkowalski/skills; animate-expo, ask-sonner and
@@ -33,29 +51,30 @@ rec {
     "choreograph"
     "emil-design-eng"
     "find-animation-opportunities"
+    "fix-layout-shift"
     "gestures"
     "improve-animations"
+    "interrupt-ui"
     "learn-taste"
     "mobile-native"
     "pick-ui-library"
     "prototype"
     "remove-animations"
     "review-animations"
+    "ui-research"
   ];
-  # Dropped from the vercel collection: targets React Native.
+  # Dropped from the vercel and taste collections: targets React Native;
+  # overlaps impeccable.
   excludedSkills = [
     "react-native-skills"
+    "taste-skill"
   ];
   # Reachable as /<name> (or $skill / /skill:<name>) but never auto-loaded:
   # triggers that overlap impeccable, animate or humanizer; deliberate audits,
   # reviews and interviews; and the biggest descriptions.
-  # The GSAP and three.js packs join this list in mkSkills.
   invokeOnlySkills = [
     "animation-vocabulary"
     "break-ui"
-    "build-threejs-scroll-worlds"
-    "bunshin"
-    "cast"
     "choreograph"
     "craftwork-design"
     "design-dna"
@@ -63,19 +82,19 @@ rec {
     "find-animation-opportunities"
     "gestures"
     "grill-me"
-    "hallmark"
+    "gsap-core"
+    "gsap-frameworks"
+    "gsap-performance"
+    "gsap-plugins"
+    "gsap-react"
+    "gsap-scrolltrigger"
+    "gsap-timeline"
+    "gsap-utils"
     "improve-animations"
-    "motion-design"
-    "paint"
     "ponytail-audit"
     "ponytail-debt"
-    "refactoring-ui"
     "remove-animations"
-    "shader-dev"
-    "stop-slop"
-    "taste-skill"
     "transitions-dev"
-    "ui-ux-pro-max"
     "vercel-optimize"
     "web-design-guidelines"
     "writing-guidelines"
@@ -116,6 +135,19 @@ rec {
     };
   };
   emilSkills = inputs.emil-skills;
+  # Invoke-only, reached through high-end-frontend.
+  gsapSkills = inputs.gsap-skills;
+  # One skill each. dimensional-drawing-motion is left out (npm-installs
+  # Playwright and its own Chromium); remotion-best-practices bundles the
+  # other Remotion skills as references.
+  pickedDesignSkills = {
+    affectui = "${inputs.affectui}/skills/affectui";
+    dimensional-drawing = "${inputs.dimensional-drawing}/skills/dimensional-drawing";
+    isometric-technical-drawing = "${inputs.smintfy-skills}/skills/isometric-technical-drawing";
+    logo-design = "${inputs.logo-design-skill}/skills/logo-design";
+    make-interfaces-feel-better = "${inputs.make-interfaces-feel-better}/skills/make-interfaces-feel-better";
+    remotion-best-practices = "${inputs.remotion-skills}/skills/remotion-best-practices";
+  };
   securityAuditSkill = inputs.security-audit-skill;
   # Ponytail's skills without its always-on hooks (Pi loads the full npm
   # package instead). `ponytail` itself becomes invoke-only, since its
@@ -166,7 +198,6 @@ rec {
   # TypeSafe (Jev) agent skill; the repo root is also the Claude Code
   # plugin `typesafe`.
   typesafeAiSkills = inputs.typesafe-ai-skills;
-  stopSlopSkill = inputs.stop-slop;
   transitionsDevSource = inputs.transitions-dev;
   # Only SKILL.md + LICENSE: the repo root also carries .claude-plugin/,
   # which would make Claude Code load the folder as a plugin.
@@ -223,27 +254,6 @@ rec {
         install -Dm755 ${engineBin} $out/scripts/bin/${engine.arch}/impeccable
       ''
     );
-  # SKILL.md runs its search tool by relative path (`python scripts/search.py`)
-  # and asks the agent to swap in the skill's absolute path; do that here so
-  # it works from the project directory. Its test suite stays out.
-  uiUxProMaxSkill =
-    let
-      src = inputs.ui-ux-pro-max-skill;
-    in
-    pkgs.runCommandLocal "ui-ux-pro-max-skill" { } ''
-      cp -r ${src}/.claude/skills/ui-ux-pro-max $out
-      chmod -R u+w $out
-      rm -r $out/scripts/tests
-      substituteInPlace $out/SKILL.md \
-        --replace-fail 'python scripts/search.py' "python \"$out/scripts/search.py\""
-    '';
-  # UI/motion packs for Claude Code, installed invoke-only and reached
-  # through the high-end-frontend skill.
-  gsapSkills = inputs.gsap-skills;
-  # README says MIT, but the repo ships no LICENSE file.
-  threejsSkills = inputs.threejs-skills;
-  genjutsuSource = inputs.genjutsu;
-  motionDesignSource = inputs.motion-design-skill;
   # The repo root is the skill; keep what SKILL.md loads and drop the
   # translated READMEs and tests.
   designDnaSkill =
@@ -256,22 +266,6 @@ rec {
       chmod -R u+w $out
       rm -r $out/scripts/test
     '';
-  # Most theme palettes live only in the repo's site/css/tokens.css, so
-  # point links that leave the skill folder (site/, docs/) at the source.
-  hallmarkSkill =
-    let
-      src = inputs.hallmark;
-    in
-    pkgs.runCommandLocal "hallmark-skill" { } ''
-      cp -r ${src}/skills/hallmark $out
-      chmod -R u+w $out
-      install -Dm644 ${src}/LICENSE $out/LICENSE
-      find $out -name '*.md' -exec sed -i -E 's#\]\((\.\./)+(site|docs)/#](${src}/\2/#g' {} +
-    '';
-  # skills/shader-dev.
-  minimaxSkills = inputs.minimax-skills;
-  # agent-skills/web-design/build-threejs-scroll-worlds.
-  mengtoSkills = inputs.mengto-skills;
   # Onboarding writes brand tokens into the installed style-guide.md,
   # which is read-only here; route it through the profile library and
   # project marker the skill already supports.
@@ -312,8 +306,6 @@ rec {
         --replace-fail 'await chromium.launch()' \
           "await chromium.launch({ executablePath: '${pkgs.lib.getExe pkgs.chromium}' })"
     '';
-  # refactoring-ui.
-  wondelaiSkills = inputs.wondelai-skills;
   # Craftwork publishes its skill (what @craftwork-design/wizard installs)
   # only at the unversioned https://craftwork.design/SKILL.md, with no
   # license, so pin a Wayback snapshot of it instead of vendoring; the
@@ -380,13 +372,10 @@ rec {
         ln -s ${seoSource}/skills/seo $out/seo
         ln -s ${createReadmeSkill} $out/create-readme
         ln -s ${onetakeSkill} $out/onetake
-        ln -s ${stopSlopSkill} $out/stop-slop
         ln -s ${humanizerSkill} $out/humanizer
         ln -s ${impeccableSkill} $out/impeccable
         ln -s ${transitionsDevSource}/skills/transitions-dev $out/transitions-dev
-        ln -s ${uiUxProMaxSkill} $out/ui-ux-pro-max
         ln -s ${craftworkSkill} $out/craftwork-design
-        ln -s ${wondelaiSkills}/refactoring-ui $out/refactoring-ui
         ln -s ${diagramDesignSkill} $out/diagram-design
         ln -s ${frontendSlidesSkill} $out/frontend-slides
         ln -s ${./claude/skills/high-end-frontend} $out/high-end-frontend
@@ -400,11 +389,14 @@ rec {
           ln -s ${reaPlugin}/skills/reverse-engineer-anything $out/reverse-engineer-anything
         ''}
         ${lib.concatStringsSep "\n" (
-          lib.mapAttrsToList (
-            skillName: path: "ln -s ${path} $out/${lib.escapeShellArg skillName}"
-          ) extraSkills
+          lib.mapAttrsToList (skillName: path: "ln -s ${path} $out/${lib.escapeShellArg skillName}") (
+            pickedDesignSkills // extraSkills
+          )
         )}
         for d in ${tasteSkills}/skills/*/ ${vercelAgentSkills}/skills/*/; do
+          ln -s "$d" "$out/$(basename "$d")"
+        done
+        for d in ${gsapSkills}/skills/*/; do
           ln -s "$d" "$out/$(basename "$d")"
         done
         for d in ${ponytailSkills}/*/; do
@@ -420,25 +412,7 @@ rec {
           rm "$out/$s" || { echo "excluded skill $s not found upstream" >&2; exit 1; }
         done
 
-        # UI/motion packs, reached through high-end-frontend. Genjutsu's
-        # entry skills find _jutsu/ as their sibling.
-        invoke_only=(${lib.escapeShellArgs invokeOnlySkills})
-        for d in ${gsapSkills}/skills/*/ ${threejsSkills}/skills/*/; do
-          s=$(basename "$d")
-          # Teaches removed WebGPU post-processing APIs and pre-OutputPass
-          # color handling.
-          [ "$s" = threejs-postprocessing ] && continue
-          ln -s "$d" "$out/$s"
-          invoke_only+=("$s")
-        done
-        ln -s ${motionDesignSource}/skills/motion-design $out/motion-design
         ln -s ${designDnaSkill} $out/design-dna
-        ln -s ${hallmarkSkill} $out/hallmark
-        ln -s ${minimaxSkills}/skills/shader-dev $out/shader-dev
-        ln -s ${mengtoSkills}/agent-skills/web-design/build-threejs-scroll-worlds $out/build-threejs-scroll-worlds
-        for s in bunshin cast paint _jutsu; do
-          ln -s ${genjutsuSource}/skills/$s $out/$s
-        done
 
         # Materialize high-end-frontend and impeccable so SKILL.md is always a
         # regular file and rewrite ~/.claude/skills references for this harness.
@@ -452,7 +426,7 @@ rec {
           ''}
         done
 
-        for s in "''${invoke_only[@]}"; do
+        for s in ${lib.escapeShellArgs invokeOnlySkills}; do
           skill=$(readlink -f "$out/$s")
           rm "$out/$s"
           cp -rL "$skill" "$out/$s"
@@ -477,12 +451,6 @@ rec {
           else
             printf 'policy:\n  allow_implicit_invocation: false\n' > "$out/$s/agents/openai.yaml"
           fi
-        done
-
-        # Genjutsu pre-approves Bash/Edit/Write (bunshin adds Agent and
-        # Workflow) for its whole run; drop that so its runs prompt as usual.
-        for s in bunshin cast paint; do
-          sed -i '/^allowed-tools:/d' "$out/$s/SKILL.md"
         done
 
         # Normalize mismatched frontmatter names to match the directory name so
